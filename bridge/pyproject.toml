@@ -1,0 +1,83 @@
+[project]
+name = "ibus-auritype"
+version = "0.1.0"
+description = "IBus frontend for the AuriType input method"
+requires-python = ">=3.11"
+
+# ==============================================================================
+# Ruff Linter & Formatter
+# ==============================================================================
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# 移除了冗余的 "I"；如果你想保留 isort，可以加回 "I"，并在代码中使用 "# isort: split"
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "BLE",  # flake8-blind-except
+    "S",    # flake8-bandit
+]
+ignore = [    
+    "E501",    # 超长行交给 ruff format
+    "BLE001",  # 允许捕获 Exception（只要不用 BaseException 即可）
+    "S110",    # 允许 try-except-pass
+    "S603"
+    ]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101","S108","E402", "E501","S603","S605","S607","BLE001"]        # 允许单元测试中使用 assert
+"src/**/ibus_main.py" = ["E402"]  # 允许 gi.require_version 在 import 之前调用
+"src/auri/preference/**/*.py" = ["E402"]  # GTK4/Adw gi.require_version 须在 gi.repository 前调用
+"src/auri/abi/*" = ["BLE001", "S110"]
+# ==============================================================================
+# Mypy Type Checker
+# ==============================================================================
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"                  # 让 IDE 和裸跑 mypy 能找到 auri
+files = ["src", "tests"]          # 与 Makefile 保持一致
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+
+# PyGObject 动态 C 扩展静态检查豁免
+[[tool.mypy.overrides]]
+module = ["gi", "gi.*"]
+ignore_missing_imports = true
+
+# ==============================================================================
+# Pytest
+# ==============================================================================
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]              # 摆脱对 Makefile 中 PYTHONPATH 的唯一依赖，IDE 点击即跑
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+]
+
+# ==============================================================================
+# Coverage
+# ==============================================================================
+[tool.coverage.run]
+branch = true
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

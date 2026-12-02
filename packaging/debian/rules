@@ -1,0 +1,131 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+DPKG_EXPORT_BUILDFLAGS = 1
+DPKG_EXPORT_BUILDTOOLS = 1
+
+include /usr/share/dpkg/default.mk
+
+PANEL_MANIFEST   := ../panel/Cargo.toml
+PANEL_TARGET_DIR := $(CURDIR)/debian/.panel-target
+ifeq ($(CARGO_HOME),)
+  CARGO_HOME := $(CURDIR)/debian/.cargo-home
+endif
+export CARGO_HOME
+
+CARGO_PROFILE_RELEASE_DEBUG := true
+ifneq (,$(filter nodbg,$(DEB_BUILD_OPTIONS)))
+    CARGO_PROFILE_RELEASE_DEBUG := false
+endif
+export CARGO_PROFILE_RELEASE_DEBUG
+
+uniq = $(if $1,$(firstword $1) $(call uniq,$(filter-out $(firstword $1),$(wordlist 2,$(words $1),$1))))
+export RUSTFLAGS += $(foreach flag,$(call uniq,$(LDFLAGS)),-C link-arg=$(flag))
+
+CARGO_JOBS :=
+ifneq (,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+    NUMJOBS   := $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+    CARGO_JOBS := -j$(NUMJOBS)
+endif
+
+CARGO_TARGET_FLAG :=
+PANEL_BIN := $(PANEL_TARGET_DIR)/release/auritype-panel
+ifneq ($(DEB_BUILD_ARCH),$(DEB_HOST_ARCH))
+    ifeq ($(DEB_HOST_RUST_TYPE),)
+        $(error DEB_HOST_RUST_TYPE is unset for cross-compilation)
+    endif
+    CARGO_TARGET_FLAG := --target $(DEB_HOST_RUST_TYPE)
+    PANEL_BIN := $(PANEL_TARGET_DIR)/$(DEB_HOST_RUST_TYPE)/release/auritype-panel
+endif
+
+# Offline vendored tarball support (air-gapped / distro buildroots)
+CARGO_OFFLINE_FLAG :=
+ifneq ($(wildcard $(CURDIR)/../vendor),)
+    CARGO_OFFLINE_FLAG := --offline
+endif
+
+%:
+	dh $@ --without autoreconf --without perl
+
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf "$(CURDIR)/debian/tmp" "$(PANEL_TARGET_DIR)" "$(CURDIR)/debian/.cargo-home"
+
+override_dh_auto_build-arch:
+	mkdir -p "$(PANEL_TARGET_DIR)"
+	@if [ ! -d "$(CURDIR)/../vendor" ] && [ ! -d "$(CARGO_HOME)/registry" ] && [ -d "$${HOME}/.cargo/registry" ]; then \
+		mkdir -p "$(CARGO_HOME)/registry"; \
+		cp -a "$${HOME}/.cargo/registry/." "$(CARGO_HOME)/registry/"; \
+	fi
+	CARGO_INCREMENTAL=0 CARGO_TARGET_DIR="$(PANEL_TARGET_DIR)" \
+		cargo $(CARGO_OFFLINE_FLAG) build \
+		--manifest-path "$(PANEL_MANIFEST)" \
+		--release --locked \
+		-p auritype-panel \
+		$(CARGO_JOBS) \
+		$(CARGO_TARGET_FLAG)
+	test -f "$(PANEL_BIN)"
+
+override_dh_auto_build-indep:
+	@:
+
+override_dh_auto_test:
+	@:
+
+override_dh_auto_install-arch:
+	@set -e; \
+	install_root="$(CURDIR)/debian/tmp"; \
+	install -d "$$install_root/usr/share/auritype/python"; \
+	cp -a "../bridge/src/auri" "$$install_root/usr/share/auritype/python/"; \
+	find "$$install_root/usr/share/auritype/python" -type d -name __pycache__ -prune -exec rm -rf {} +; \
+	install -D -m 755 "../bridge/bin/ibus-auritype" "$$install_root/usr/libexec/ibus-auritype"; \
+	install -D -m 755 "$(PANEL_BIN)" "$$install_root/usr/libexec/auritype-panel"; \
+	install -D -m 755 "../bridge/bin/auritype-xim" "$$install_root/usr/libexec/auritype-xim"; \
+	install -D -m 755 "../bridge/bin/auri-doctor" "$$install_root/usr/bin/auri-doctor"; \
+	install -D -m 644 "../VERSION" "$$install_root/usr/share/auritype/ibus-VERSION"; \
+	font_dir="../panel/data/fonts"; \
+	for font in AlibabaPuHuiTi-3-55-Regular.ttf AlibabaPuHuiTi-3-55-Regular-L3.ttf; do \
+		if [ ! -f "$$font_dir/$$font" ]; then \
+			echo "ERROR: missing candidate font $$font_dir/$$font" >&2; \
+			echo "       run: bash scripts/fetch-fonts.sh" >&2; \
+			exit 1; \
+		fi; \
+		install -D -m 644 "$$font_dir/$$font" "$$install_root/usr/share/auritype/fonts/$$font"; \
+	done; \
+	install -D -m 644 "../bridge/data/ibus/com.auritype.ibus.xml" \
+		"$$install_root/usr/share/ibus/component/com.auritype.ibus.xml"; \
+	install -D -m 644 "../bridge/data/ibus/icons/auritype-pinyin.svg" \
+		"$$install_root/usr/share/icons/hicolor/scalable/apps/auritype-pinyin.svg"; \
+	install -D -m 644 "../bridge/data/ibus/icons/auritype-pinyin-48.png" \
+		"$$install_root/usr/share/icons/hicolor/48x48/apps/auritype-pinyin.png"; \
+	install -D -m 644 "../bridge/data/ibus/icons/auritype-wubi.svg" \
+		"$$install_root/usr/share/icons/hicolor/scalable/apps/auritype-wubi.svg"; \
+	install -D -m 644 "../bridge/data/ibus/icons/auritype-wubi-48.png" \
+		"$$install_root/usr/share/icons/hicolor/48x48/apps/auritype-wubi.png"; \
+	install -D -m 644 "../bridge/data/systemd/user/auritype-xim.service" \
+		"$$install_root/usr/lib/systemd/user/auritype-xim.service"; \
+	install -D -m 644 "../bridge/data/environment.d/50-auritype.conf" \
+		"$$install_root/usr/lib/environment.d/50-auritype.conf"; \
+	ext_src="../bridge/gnome-shell/auritype-window-origin@auritype"; \
+	ext_dst="$$install_root/usr/share/gnome-shell/extensions/auritype-window-origin@auritype"; \
+	install -d "$$ext_dst"; \
+	for file in metadata.json extension.js caretRoot.js caretMachine.js shellIbus.js; do \
+		install -D -m 644 "$$ext_src/$$file" "$$ext_dst/$$file"; \
+	done
+
+override_dh_auto_install-indep:
+	@set -e; \
+	install_root="$(CURDIR)/debian/tmp"; \
+	install -D -m 755 "../bridge/bin/auritype-pinyin-setup" \
+		"$$install_root/usr/bin/auritype-pinyin-setup"; \
+	install -D -m 755 "../bridge/bin/auritype-setup" \
+		"$$install_root/usr/bin/auritype-setup"; \
+	install -D -m 644 "../bridge/data/desktop/auritype-pinyin-setup.desktop" \
+		"$$install_root/usr/share/applications/auritype-pinyin-setup.desktop"; \
+	install -D -m 644 "../bridge/data/desktop/com.auritype.Setup.desktop" \
+		"$$install_root/usr/share/applications/com.auritype.Setup.desktop"
+
+override_dh_shlibdeps:
+	dh_shlibdeps -- --warnings=5
+
+include clean-cache.mk

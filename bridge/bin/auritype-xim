@@ -1,0 +1,60 @@
+#!/bin/sh
+# Wayland 会话的 XIM 补偿进程。不带 --kill-daemon。
+set -e
+
+INSTALLED_DIR="/usr/share/auritype/python"
+INSTALLED_MAIN="$INSTALLED_DIR/auri/xim_main.py"
+
+resolve_dir() {
+    src="$1"
+    while [ -L "$src" ]; do
+        dir="$(CDPATH= cd -- "$(dirname -- "$src")" && pwd)"
+        src="$(readlink -- "$src")"
+        case "$src" in
+            /*) ;;
+            *) src="$dir/$src" ;;
+        esac
+    done
+    CDPATH= cd -- "$(dirname -- "$src")" && pwd
+}
+
+HERE="$(resolve_dir "$0")"
+DEV_DIR="$HERE/../src"
+DEV_MAIN="$DEV_DIR/auri/xim_main.py"
+
+if [ -f "$DEV_MAIN" ]; then
+    MAIN="$DEV_MAIN"
+    TARGET_PYTHONPATH="$DEV_DIR"
+    PY_OPTS="-B"
+    PYTHON="$(command -v python3 || true)"
+elif [ -f "$INSTALLED_MAIN" ]; then
+    MAIN="$INSTALLED_MAIN"
+    TARGET_PYTHONPATH="$INSTALLED_DIR"
+    PY_OPTS=""
+    if [ -x /usr/bin/python3 ]; then
+        PYTHON="/usr/bin/python3"
+    else
+        PYTHON="$(command -v python3 || true)"
+    fi
+    # 同 ibus-auritype：生产勿继承 IDE/agent 工具链与沙箱变量。
+    unset CARGO_TARGET_DIR CARGO_HOME RUSTUP_TOOLCHAIN \
+      CURSOR_AGENT CURSOR_CONVERSATION_ID CURSOR_REQUEST_ID \
+      CURSOR_EXTENSION_HOST_ROLE CURSOR_WORKSPACE_LABEL CURSOR_LAYOUT \
+      CURSOR_RIPGREP_PATH CURSOR_AGENT_STORE_FILES_DIR \
+      CURSOR_AGENT_STORE_SHARED_PATHS CURSOR_ORIG_UID CURSOR_ORIG_GID \
+      PLAYWRIGHT_BROWSERS_PATH PNPM_STORE_PATH BUNDLE_PATH \
+      VSCODE_PID VSCODE_IPC_HOOK VSCODE_CWD VSCODE_PROCESS_TITLE \
+      VSCODE_ESM_ENTRYPOINT VSCODE_CODE_CACHE_PATH \
+      __CURSOR_SANDBOX_ENV_RESTORE
+else
+    echo "auritype-xim: 找不到 xim_main.py" >&2
+    exit 1
+fi
+
+if [ -z "$PYTHON" ]; then
+    echo "auritype-xim: 未找到 python3" >&2
+    exit 1
+fi
+
+export PYTHONPATH="$TARGET_PYTHONPATH${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON" $PY_OPTS "$MAIN" "$@"

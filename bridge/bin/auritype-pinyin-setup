@@ -1,0 +1,66 @@
+#!/bin/sh
+# 聆风偏好设置启动器（IBus <setup> / KDE kimpanel / 面板「设置」）。
+set -e
+
+INSTALLED_DIR="/usr/share/auritype/python"
+INSTALLED_SETUP="$INSTALLED_DIR/auri/pinyin_setup_main.py"
+
+# 解析脚本真实所在目录（兼容符号链接）
+resolve_dir() {
+    src="$1"
+    while [ -L "$src" ]; do
+        dir="$(CDPATH= cd -- "$(dirname -- "$src")" && pwd)"
+        src="$(readlink -- "$src")"
+        case "$src" in
+            /*) ;;
+            *) src="$dir/$src" ;;
+        esac
+    done
+    CDPATH= cd -- "$(dirname -- "$src")" && pwd
+}
+
+HERE="$(resolve_dir "$0")"
+DEV_DIR="$HERE/../src"
+DEV_SETUP="$DEV_DIR/auri/pinyin_setup_main.py"
+
+# 1. 优先使用本地开发路径（保障调试体验）；无本地源码才回退到系统路径
+if [ -f "$DEV_SETUP" ]; then
+    IS_DEV=1
+    SETUP="$DEV_SETUP"
+    TARGET_PYTHONPATH="$DEV_DIR"
+elif [ -f "$INSTALLED_SETUP" ]; then
+    IS_DEV=0
+    SETUP="$INSTALLED_SETUP"
+    TARGET_PYTHONPATH="$INSTALLED_DIR"
+else
+    echo "auritype: 找不到偏好设置脚本 pinyin_setup_main.py" >&2
+    echo "  已检查开发路径：$DEV_SETUP" >&2
+    echo "  已检查安装路径：$INSTALLED_SETUP" >&2
+    exit 1
+fi
+
+# 2. 选择 Python 解释器（防 Conda/Pyenv 劫持导致缺 GTK/Adw 库）
+if [ "$IS_DEV" = "0" ]; then
+    if [ -x /usr/bin/python3 ]; then
+        PYTHON="/usr/bin/python3"
+    else
+        PYTHON="$(command -v python3 || true)"
+    fi
+    PY_OPTS=""
+else
+    PYTHON="$(command -v python3 || true)"
+    PY_OPTS="-B"
+    # 开发模式使用独立 application_id，避免激活系统已安装的旧版常驻进程
+    export AURITYPE_SETUP_DEV="${AURITYPE_SETUP_DEV:-1}"
+fi
+
+if [ -z "$PYTHON" ]; then
+    echo "auritype-pinyin-setup: 未找到 python3 解释器" >&2
+    exit 1
+fi
+
+# 3. 注入父目录到 PYTHONPATH；保留 XDG_ACTIVATION_TOKEN / DESKTOP_STARTUP_ID，不注入 GTK_THEME
+export PYTHONPATH="$TARGET_PYTHONPATH${PYTHONPATH:+:$PYTHONPATH}"
+
+# 4. exec 替换当前进程
+exec "$PYTHON" $PY_OPTS "$SETUP" "$@"

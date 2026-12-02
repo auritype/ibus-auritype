@@ -1,0 +1,45 @@
+ibus-auritype (2.0.1-1) unstable; urgency=medium
+
+  * P2 replay calibration: beta=0.9, U_max=0.65, policy v3; per-UID service/outbox; replay capture.
+
+ -- Auritype Group <dev@auritype.com>  Sun, 01 Nov 2026 22:41:43 +0800
+
+ibus-auritype (2.0.0-1) unstable; urgency=medium
+
+  * 2.0 开发开线（相对 release/1.2 / v1.2.0 冻结点）。
+  * 本条目随开发推进补充；发版前再定正式变更说明。
+
+ -- Auritype Group <dev@auritype.com>  Sat, 31 Oct 2026 09:34:27 +0800
+
+ibus-auritype (1.2.0-1) unstable; urgency=medium
+
+  * 公测安装包：IBus 拼音引擎、自绘候选面板、拼音词库；另提供 auritype 合包。
+  * 用户自定义词典：造词学习、导入/替换导入/导出、永久遗忘、清空；
+    导入规模惩罚（F1）；落盘目录 0700 / 文件 0600。
+  * 段习惯（同码改选重排）与输入历史（精确同键插队）；设置页三分栏清空；
+    明文 LRU，权限与词典同门禁（gate-userdict-perms）。
+  * 候选面板内置阿里巴巴普惠体 3.0；GNOME 光标扩展；auri-doctor。
+  * Wayland 上 Java / IntelliJ 可经 auritype-xim；端侧精排与信道代价表随包。
+  * 词库派生自 rime-wanxiang（CC BY 4.0）；署名见
+    /usr/share/doc/auritype-pinyin-data/copyright。
+
+ -- Auritype Group <dev@auritype.com>  Sat, 31 Oct 2026 09:30:00 +0800
+
+ibus-auritype (1.1.0-1) unstable; urgency=medium
+
+  * 词法产物升级为 v7（唯一格式）：页内码元表 + 音节级声调 + 异读扩展；
+    产物由 data/wanxiang 语料构建（core = 4 核心文件 + 10 个专业包）。
+  * 数据包合并为单一 auritype-pinyin-data（核心 + 全部专业库）；
+    专业库的启用/停用改由运行时 [dict] packs 承担（勾选即时生效、
+    未勾选的包完全不可达且不驻留内存）。移除 auritype-pinyin-data-all。
+  * 数据包 Depends 增加 libauri1 (>= 1.0.0)，声明运行时最低版本；
+    v7 runtime 与 v7 数据包 MUST 同代发布（旧 v6.3 数据包会被版本门拒绝）。
+  * 新增 auri_candidate_t.reading（候选读音；仅整词命中填充）。
+
+ -- Auritype Group <dev@auritype.com>  Tue, 30 Sep 2026 12:40:00 +0800
+
+ibus-auritype (1.0.0-1) unstable; urgency=medium
+
+  * Initial AuriType Debian packaging.
+
+ -- Auritype Group <dev@auritype.com>  Fri, 12 Sep 2026 00:00:00 +0800

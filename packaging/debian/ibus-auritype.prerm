@@ -1,0 +1,59 @@
+#!/bin/sh
+set -e
+
+AURITYPE_NAME="auritype-pinyin"
+WUBI_ENGINE_NAME="auritype-wubi"
+FALLBACK_ENGINE="xkb:us::eng"
+
+# 尝试帮活跃的普通图形用户切走引擎
+switch_user_engine() {
+    # 检查是否依赖 loginctl / ibus
+    if ! command -v ibus >/dev/null 2>&1 || ! command -v loginctl >/dev/null 2>&1; then
+        return 0
+    fi
+
+    # 遍历当前活动的图形桌面用户
+    for session in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+        session_type=$(loginctl show-session "$session" -p Type --value 2>/dev/null || true)
+        user_name=$(loginctl show-session "$session" -p Name --value 2>/dev/null || true)
+        user_id=$(id -u "$user_name" 2>/dev/null || true)
+
+        # 仅针对 x11 / wayland 的普通用户会话
+        if [ "$session_type" = "x11" ] || [ "$session_type" = "wayland" ]; then
+            if [ -n "$user_name" ] && [ -n "$user_id" ] && [ "$user_id" -ge 1000 ]; then
+                dbus_addr="unix:path=/run/user/$user_id/bus"
+                
+                # 如果用户的 user bus 存在，以该用户身份检测并切换引擎
+                if [ -e "/run/user/$user_id/bus" ]; then
+                    cur_engine=$(su - "$user_name" -s /bin/sh -c "DBUS_SESSION_BUS_ADDRESS='$dbus_addr' ibus engine 2>/dev/null" || true)
+                    if [ "$cur_engine" = "$AURITYPE_NAME" ] || [ "$cur_engine" = "$WUBI_ENGINE_NAME" ]; then
+                        su - "$user_name" -s /bin/sh -c "DBUS_SESSION_BUS_ADDRESS='$dbus_addr' ibus engine '$FALLBACK_ENGINE' 2>/dev/null" || true
+                        echo "  [✓] Switched active IBus engine for user '$user_name' to fallback ($FALLBACK_ENGINE)."
+                    fi
+                fi
+            fi
+        fi
+    done
+}
+
+case "$1" in
+    remove|deconfigure)
+        # 在卸载前尝试将活跃图形用户的输入引擎切走
+        switch_user_engine || true
+        if command -v systemctl >/dev/null 2>&1; then
+            systemctl --global disable auritype-xim.service >/dev/null 2>&1 || true
+        fi
+        ;;
+
+    upgrade|failed-upgrade)
+        ;;
+
+    *)
+        echo "prerm called with unknown argument \`$1'" >&2
+        exit 1
+        ;;
+esac
+
+#DEBHELPER#
+
+exit 0

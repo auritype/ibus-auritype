@@ -1,0 +1,5 @@
+SERVICE_NAME = "com.auritype.ibus"
+PINYIN_ENGINE_NAME = "auritype-pinyin"
+WUBI_ENGINE_NAME = "auritype-wubi"
+TEXT_DOMAIN = "auritype"
+APP_NAME = "AuriType"

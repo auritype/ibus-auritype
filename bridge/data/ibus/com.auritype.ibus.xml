@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- AuriType IBus Component Definition -->
+
+
+<component>
+  <!-- 组件的全局唯一标识（遵循 RDNN 规范） -->
+  <name>com.auritype.ibus</name>
+  <description>AuriType Input Method Component</description>
+
+  <!-- IBus daemon launches the platform wrapper through this launcher. -->
+
+<exec>/usr/libexec/ibus-auritype</exec>
+
+<version>2.0.1</version>
+<author>AuriType Group</author>
+<license>GPL-3.0-only</license>
+<!-- 全局统一的 Gettext 翻译域 -->
+<textdomain>auritype</textdomain>
+<!-- https://ibus.github.io/docs/ibus-1.5/IBusEngineDesc.html -->
+  <engines>
+    <engine>
+      <name>auritype-pinyin</name>
+      <language>zh_CN</language>
+      <license>GPL-3.0-only</license>
+      <author>AuriType Group</author>
+      <longname>聆风拼音</longname>
+      <description>AuriType 聆风拼音</description>
+      <rank>50</rank>
+      <symbol>拼</symbol>
+      <icon>auritype-pinyin</icon>
+      <icon_prop_key>InputMode</icon_prop_key>
+      <layout>us</layout>
+      <setup>/usr/bin/auritype-pinyin-setup</setup>
+    </engine>
+    <engine>
+      <name>auritype-wubi</name>
+      <language>zh_CN</language>
+      <license>GPL-3.0-only</license>
+      <author>AuriType Group</author>
+      <longname>聆风五笔</longname>
+      <description>AuriType 聆风五笔（86/98）</description>
+      <rank>51</rank>
+      <symbol>五</symbol>
+      <icon>auritype-wubi</icon>
+      <icon_prop_key>InputMode</icon_prop_key>
+      <layout>us</layout>
+      <setup>/usr/bin/auritype-setup --page wubi</setup>
+    </engine>
+  </engines>
+</component>

@@ -1,0 +1,20 @@
+[Unit]
+Description=AuriType XIM bridge for Java on XWayland
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionEnvironment=DISPLAY
+# 入口不存在时不要每 2 秒永久拉起。一次登录曾因此重启上万次，把日志和会话打满。
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+Environment=IBUS_ENABLE_SYNC_MODE=1
+PassEnvironment=DISPLAY WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS
+ExecStart=/usr/libexec/auritype-xim
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=graphical-session.target

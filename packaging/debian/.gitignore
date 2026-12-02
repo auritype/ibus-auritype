@@ -1,0 +1,28 @@
+.debhelper/
+ibus-auritype/
+ibus-auritype-pinyin-data/
+files
+*.substvars
+*.debhelper.log
+# dh_installdeb 生成的 #DEBHELPER# 片段（postinst/postrm/preinst/prerm 等）
+*.debhelper
+debhelper-build-stamp
+
+# 构建缓存与 staging（本地打包用，体积可达 GB 级，MUST NOT 入库）
+.cargo-target/
+.panel-target/
+.cargo-home/
+tmp/
+# 各二进制包的 staging 目录（dh_install 的落点）
+auritype-pinyin-data/
+auritype-wubi-data/
+auritype-cloud-helper/
+libauri1/
+libauri-dev/
+# 打包产物（正式收集目标是 <产物根>/packages/；此处仅防漏网）
+*.deb
+*.ddeb
+*.udeb
+*.changes
+*.buildinfo
+*.dsc

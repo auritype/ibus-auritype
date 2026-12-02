@@ -1,0 +1,14 @@
+[Desktop Entry]
+Name=AuriType Preferences
+Name[zh_CN]=AuriType 聆风设置
+Name[zh_TW]=AuriType 聆风設定
+Comment=Configure AuriType Input Method
+Comment[zh_CN]=配置 AuriType 聆风输入法
+Terminal=false
+Exec=/usr/bin/auritype-pinyin-setup
+Icon=auritype-pinyin
+NoDisplay=true
+Type=Application
+StartupNotify=true
+StartupWMClass=com.auritype.Setup
+Categories=Settings;Inputs;

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  panel-and-bridge:
+    name: Panel Rust + Bridge Python tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install panel & bridge test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
+            python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest
+      - name: Version & metadata check
+        run: bash scripts/check-version.sh
+      - name: Panel unit tests
+        run: cargo test --manifest-path panel/Cargo.toml
+      - name: Bridge Python unit tests
+        run: |
+          cd bridge
+          PYTHONPATH="$PWD/src" IBUS_ADDRESS=none XMODIFIERS=@im=none python3 -m pytest tests
+
+  deb-lts-baseline:
+    name: Portable .deb (Debian 12 glibc 2.36 baseline)
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Debian build toolchain
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl build-essential devscripts debhelper dpkg-dev \
+            pkg-config libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
+            python3 xz-utils
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
+          echo "/root/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Fetch Alibaba PuHuiTi fonts
+        run: bash scripts/fetch-fonts.sh
+      - name: Build split ibus-auritype + ibus-auritype-setup .debs
+        run: bash scripts/build-debs.sh --profile=dev dist
+      - name: Verify Wayland/Xinchuang/DFSG/overlap gates
+        run: bash scripts/verify-debs.sh dist/packages

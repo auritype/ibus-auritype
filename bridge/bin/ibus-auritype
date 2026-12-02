@@ -1,0 +1,101 @@
+#!/bin/sh
+# IBus auritype 引擎启动器
+set -e
+
+INSTALLED_DIR="/usr/share/auritype/python"
+INSTALLED_MAIN="$INSTALLED_DIR/auri/ibus_main.py"
+
+# 解析脚本真实所在目录（兼容符号链接）
+resolve_dir() {
+    src="$1"
+    while [ -L "$src" ]; do
+        dir="$(CDPATH= cd -- "$(dirname -- "$src")" && pwd)"
+        src="$(readlink -- "$src")"
+        case "$src" in
+            /*) ;;
+            *) src="$dir/$src" ;;
+        esac
+    done
+    CDPATH= cd -- "$(dirname -- "$src")" && pwd
+}
+
+HERE="$(resolve_dir "$0")"
+DEV_DIR="$HERE/../src"
+DEV_MAIN="$DEV_DIR/auri/ibus_main.py"
+
+# 1. 优先使用本地源码路径（保障本地开发/调试体验）；无本地源码时才回退至系统安装路径
+if [ -f "$DEV_MAIN" ]; then
+    IS_DEV=1
+    MAIN="$DEV_MAIN"
+    TARGET_PYTHONPATH="$DEV_DIR"
+elif [ -f "$INSTALLED_MAIN" ]; then
+    IS_DEV=0
+    MAIN="$INSTALLED_MAIN"
+    TARGET_PYTHONPATH="$INSTALLED_DIR"
+else
+    echo "auritype: 找不到 ibus_main.py" >&2
+    echo "  已检查开发路径：$DEV_MAIN" >&2
+    echo "  已检查安装路径：$INSTALLED_MAIN" >&2
+    exit 1
+fi
+
+# 2. 选择 Python 解释器（防 Conda/Pyenv 劫持）
+if [ "$IS_DEV" = "0" ]; then
+    # 生产模式：强行锁定系统 Python，确保 PyGObject (gi) 系统绑定绝对可用
+    if [ -x /usr/bin/python3 ]; then
+        PYTHON="/usr/bin/python3"
+    else
+        PYTHON="$(command -v python3 || true)"
+    fi
+    # 生产环境允许加载 debian/postinst 预编译的 pyc，加快 IBus 启动速度
+    PY_OPTS=""
+    # 生产卫生：剥离 IDE/agent/工具链泄漏。装包/开发同步后用 `ibus restart`
+    # 重载；若从污染 shell 执行，会把 env 经 daemon 传给引擎，轻则加载错库，
+    # 重则丢 Enter key-up。策略见 auri.runtime_bootstrap 与
+    # docs/architecture/runtime-env.md。
+    unset CARGO_TARGET_DIR CARGO_HOME RUSTUP_TOOLCHAIN \
+      CURSOR_AGENT CURSOR_CONVERSATION_ID CURSOR_REQUEST_ID \
+      CURSOR_EXTENSION_HOST_ROLE CURSOR_WORKSPACE_LABEL CURSOR_LAYOUT \
+      CURSOR_RIPGREP_PATH CURSOR_AGENT_STORE_FILES_DIR \
+      CURSOR_AGENT_STORE_SHARED_PATHS CURSOR_ORIG_UID CURSOR_ORIG_GID \
+      PLAYWRIGHT_BROWSERS_PATH PNPM_STORE_PATH BUNDLE_PATH \
+      VSCODE_PID VSCODE_IPC_HOOK VSCODE_CWD VSCODE_PROCESS_TITLE \
+      VSCODE_ESM_ENTRYPOINT VSCODE_CODE_CACHE_PATH \
+      __CURSOR_SANDBOX_ENV_RESTORE
+else
+    # 开发模式：优先取当前环境激活的 python3 (支持本地 venv)，启用 -B 防污染
+    PYTHON="$(command -v python3 || true)"
+    PY_OPTS="-B"
+fi
+
+if [ -z "$PYTHON" ]; then
+    echo "auritype: 未找到 python3 解释器" >&2
+    exit 1
+fi
+
+# 3. 注入父目录到 PYTHONPATH，确保 `from auri...` 正确导入
+export PYTHONPATH="$TARGET_PYTHONPATH${PYTHONPATH:+:$PYTHONPATH}"
+
+# 3.5 P3-P2 / P2-2-b：同 UID 多会话共享单 writer。优先拉起 socket（可激活
+#     service），再兜底 start service；并把 socket 路径传给引擎。失败则保持
+#     当前进程内 writer（开发环境/未安装 daemon 的旧包）。
+if [ -z "${AURITYPE_PERSONALIZATION_SOCKET:-}" ] && \
+   [ "$(id -u)" -ne 0 ] && \
+   [ -x /usr/libexec/auritype-personalizationd ] && \
+   [ -n "${XDG_RUNTIME_DIR:-}" ] && \
+   command -v systemctl >/dev/null 2>&1; then
+    AURI_PD_SOCKET="$XDG_RUNTIME_DIR/auritype/personalization.sock"
+    if systemctl --user start --no-block auritype-personalization.socket >/dev/null 2>&1 \
+        || systemctl --user start --no-block auritype-personalization.service >/dev/null 2>&1; then
+        export AURITYPE_PERSONALIZATION_SOCKET="$AURI_PD_SOCKET"
+        # 给 daemon 一个很短的启动窗口；未就绪时首次写会重连，不阻塞启动。
+        i=0
+        while [ "$i" -lt 100 ] && [ ! -S "$AURI_PD_SOCKET" ]; do
+            i=$((i + 1))
+            sleep 0.01
+        done
+    fi
+fi
+
+# 4. exec 替换当前进程
+exec "$PYTHON" $PY_OPTS "$MAIN" "--ibus" "$@"

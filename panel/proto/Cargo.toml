@@ -1,0 +1,8 @@
+[package]
+name = "auri-panel-proto"
+description = "AuriType candidate panel protocol v1 (docs/specs/protocols/panel-protocol.md)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]

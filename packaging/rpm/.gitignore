@@ -1,0 +1,3 @@
+.rpmbuild/
+.docker-cache/
+*.rpm

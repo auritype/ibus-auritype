@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AuriType 0.3.3\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_CN\n"
+
+#: gui/preferences.py:42
+msgid "Preferences"
+msgstr "偏好设置"
+
+#: XML:longname (auritype-pinyin)
+msgid "AuriType Pinyin"
+msgstr "AuriType 聆风拼音"
+
+#: XML:longname (auritype-wubi)
+msgid "AuriType Wubi"
+msgstr "AuriType 聆风五笔"
+
+
+#: XML:description (auritype-pinyin)
+msgid "AuriType Chinese Pinyin Input Method"
+msgstr "聆风中文拼音输入法"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# 通用偏好设置入口：保留 --page 等参数，复用拼音设置启动器的环境选择。
+set -e
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+exec "$HERE/auritype-pinyin-setup" "$@"

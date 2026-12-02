@@ -1,0 +1,5 @@
+# Optional GTK4 / libadwaita preferences application
+usr/bin/auritype-pinyin-setup
+usr/bin/auritype-setup
+usr/share/applications/auritype-pinyin-setup.desktop
+usr/share/applications/com.auritype.Setup.desktop

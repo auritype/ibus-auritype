@@ -1,0 +1,50 @@
+#!/bin/sh
+# Java/XIM 诊断。--repair-xim 启用用户单元，不改 IDE 配置。
+set -e
+
+INSTALLED_DIR="/usr/share/auritype/python"
+INSTALLED_MAIN="$INSTALLED_DIR/auri/doctor.py"
+
+resolve_dir() {
+    src="$1"
+    while [ -L "$src" ]; do
+        dir="$(CDPATH= cd -- "$(dirname -- "$src")" && pwd)"
+        src="$(readlink -- "$src")"
+        case "$src" in
+            /*) ;;
+            *) src="$dir/$src" ;;
+        esac
+    done
+    CDPATH= cd -- "$(dirname -- "$src")" && pwd
+}
+
+HERE="$(resolve_dir "$0")"
+DEV_DIR="$HERE/../src"
+DEV_MAIN="$DEV_DIR/auri/doctor.py"
+
+if [ -f "$DEV_MAIN" ]; then
+    MAIN="$DEV_MAIN"
+    TARGET_PYTHONPATH="$DEV_DIR"
+    PY_OPTS="-B"
+    PYTHON="$(command -v python3 || true)"
+elif [ -f "$INSTALLED_MAIN" ]; then
+    MAIN="$INSTALLED_MAIN"
+    TARGET_PYTHONPATH="$INSTALLED_DIR"
+    PY_OPTS=""
+    if [ -x /usr/bin/python3 ]; then
+        PYTHON="/usr/bin/python3"
+    else
+        PYTHON="$(command -v python3 || true)"
+    fi
+else
+    echo "auri-doctor: 找不到 doctor.py" >&2
+    exit 1
+fi
+
+if [ -z "$PYTHON" ]; then
+    echo "auri-doctor: 未找到 python3" >&2
+    exit 1
+fi
+
+export PYTHONPATH="$TARGET_PYTHONPATH${PYTHONPATH:+:$PYTHONPATH}"
+exec "$PYTHON" $PY_OPTS "$MAIN" "$@"

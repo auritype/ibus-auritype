@@ -1,0 +1,58 @@
+# 语料与 Emoji 原材料（构建输入，不入库）
+/data/
+# 候选面板字体（~30 MiB，托管于 fonts-v1 Release，经 scripts/fetch-fonts.sh 拉取）
+/panel/data/fonts/*.ttf
+# Offline Cargo vendoring
+/vendor/
+# Rust
+**/target/
+# 保留产品级 workspace lockfile
+!runtime/Cargo.lock
+!runtime/c-abi/Cargo.lock
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/*.egg-info/
+
+# Debian（产物应在 dist/packages/；下列防止 dpkg 落点误入库）
+**/debian/.debhelper/
+**/debian/files
+**/debian/*.substvars
+packaging/debian/auritype-wubi-data/
+**/debian/*-root/
+**/debian/ibus-auritype/
+**/debian/ibus-auritype-pinyin-data/
+**/debian/*.debhelper.log
+**/debian/debhelper-build-stamp
+/*.deb
+/*.ddeb
+/*.changes
+/*.buildinfo
+# 模型许可以同目录的 LICENSE 文本为准，打包不装 PDF。
+models/auri-rerank-4m/*.pdf
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# 实机锚点门禁快照（scripts/field-anchor-gate.sh）
+.field-anchor/
+
+# AI / Copilot
+# .agent/
+
+# Runtime data
+*.log
+*.pid
+**/coverage/
+**/dist/
+**/build/
+
+# Generated Project Knowledge evidence artifacts
+.project-knowledge/evidence/

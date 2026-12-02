@@ -1,0 +1,23 @@
+# IBus Python bridge + candidate panel + CLI doctor + XIM bridge
+usr/share/auritype/python/auri
+usr/libexec/ibus-auritype
+usr/libexec/auritype-panel
+usr/libexec/auritype-xim
+usr/bin/auri-doctor
+usr/lib/systemd/user/auritype-xim.service
+usr/lib/environment.d/50-auritype.conf
+usr/share/auritype/ibus-VERSION
+
+# Candidate panel fonts (IBus product-specific)
+usr/share/auritype/fonts/AlibabaPuHuiTi-3-55-Regular.ttf
+usr/share/auritype/fonts/AlibabaPuHuiTi-3-55-Regular-L3.ttf
+
+# IBus component & icons
+usr/share/ibus/component/com.auritype.ibus.xml
+usr/share/icons/hicolor/scalable/apps/auritype-pinyin.svg
+usr/share/icons/hicolor/scalable/apps/auritype-wubi.svg
+usr/share/icons/hicolor/48x48/apps/auritype-pinyin.png
+usr/share/icons/hicolor/48x48/apps/auritype-wubi.png
+
+# GNOME Shell caret extension (ADR-0006)
+usr/share/gnome-shell/extensions/auritype-window-origin@auritype

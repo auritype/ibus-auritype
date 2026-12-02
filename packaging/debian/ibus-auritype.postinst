@@ -1,0 +1,55 @@
+#!/bin/sh
+set -e
+
+AURITYPE_NAME="auritype-pinyin"
+
+case "$1" in
+    configure)
+        # 仅在首次安装或升级后给出关键引导提示
+        # 注意：不要在 postinst 里操作用户级的 gsettings/dconf！
+        if command -v systemctl >/dev/null 2>&1; then
+            # auritype-xim.service declares ConditionEnvironment=DISPLAY so it
+            # is a clean no-op on pure Wayland sessions without XWayland.
+            systemctl --global enable auritype-xim.service >/dev/null 2>&1 || true
+        fi
+        cat <<EOF
+
+============================================================
+ [ibus-auritype] 安装完成
+
+ 请先在当前会话里启用输入法：
+   1. 重载引擎（读入刚装好的代码）：
+        ibus restart
+   2. 切换到本引擎：
+        ibus engine $AURITYPE_NAME
+      在 GNOME 中，也可以打开「设置 → 键盘」添加。
+
+ 提示：请从普通终端执行 ibus restart，不要在 IDE/agent shell 里执行——那里
+ 泄漏的 CARGO_*/CURSOR_*/VSCODE_* 会经 daemon 传给引擎。
+
+ 请注销并重新登录一次。
+ 光标扩展已经安装好了。GNOME 要到下一次登录才会扫描它。
+ 重新登录后引擎会把它写入启用列表并加载。
+ 若 auri-doctor 仍显示 CaretRoot 无人占用，再执行：
+   auri-doctor --repair-gnome-caret
+
+ 如果要在 Wayland 会话里使用 Java 或 IntelliJ IDEA，请运行：
+   auri-doctor --repair-xim
+============================================================
+
+EOF
+        ;;
+
+    abort-upgrade|abort-remove|abort-deconfigure)
+        ;;
+
+    *)
+        echo "postinst called with unknown argument \`$1'" >&2
+        exit 1
+        ;;
+esac
+
+# dh_icons / dh_installdeb 等工具注入的标准操作（包括系统级图标缓存触发器注册）
+#DEBHELPER#
+
+exit 0

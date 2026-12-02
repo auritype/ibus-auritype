@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    name: Portable .deb (${{ matrix.arch }}, Debian 12 glibc 2.36)
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: debian:bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build deps & Rust
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl build-essential devscripts debhelper dpkg-dev \
+            pkg-config libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
+            python3 xz-utils
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+            | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
+          echo "/root/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Fetch fonts & build split + offline bundle .debs
+        run: |
+          bash scripts/fetch-fonts.sh
+          bash scripts/build-debs.sh --profile=release --bundle dist
+          bash scripts/verify-debs.sh dist/packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs-${{ matrix.arch }}
+          path: |
+            dist/packages/ibus-auritype_*.deb
+            dist/packages/ibus-auritype-setup_*.deb
+            dist/packages/auritype_*.deb
+
+  vendored-source:
+    name: Offline vendored source tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build air-gapped vendored source tarball
+        run: bash scripts/make-vendored-tarball.sh dist/source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendored-source
+          path: dist/source/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: [deb, vendored-source]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Generate SHA256SUMS
+        working-directory: release-files
+        run: sha256sum * > SHA256SUMS
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release-files/* \
+            --title "ibus-auritype ${GITHUB_REF_NAME}" \
+            --generate-notes

@@ -1,0 +1,67 @@
+Source: ibus-auritype
+Section: utils
+Priority: optional
+Maintainer: AuriType Group <dev@auritype.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ cargo,
+ rustc,
+ pkg-config,
+ libcairo2-dev,
+ libpango1.0-dev,
+ libfontconfig1-dev,
+ libglib2.0-dev
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://github.com/auritype/ibus-auritype
+Vcs-Git: https://github.com/auritype/ibus-auritype.git
+Vcs-Browser: https://github.com/auritype/ibus-auritype
+
+Package: ibus-auritype
+Section: utils
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ libauri1 (>= 2.1.0),
+ libauri1 (<< 3.0.0~),
+ libauri-common (>= 2.1.0),
+ auritype-personalizationd (>= 2.1.0),
+ auritype-pinyin-data (>= 2026.12.02),
+ python3,
+ python3-gi,
+ gir1.2-ibus-1.0,
+ ibus
+Recommends:
+ ibus-auritype-setup (= ${binary:Version}),
+ auritype-model-4m,
+ auritype-cloud-helper,
+ auritype-wubi-data,
+ libxcb1,
+ ibus-gtk4,
+ xdg-desktop-portal
+Description: Chinese Pinyin and Wubi input method for IBus (AuriType)
+ Provides the AuriType IBus engine, Python platform bridge, self-drawn
+ candidate panel (Wayland layer-shell / X11 via pure-Rust clients), GNOME
+ Shell caret extension, and Alibaba PuHuiTi 3.0 candidate fonts.
+ .
+ Shares libauri1, libauri-common, auritype-personalizationd, and lexicon
+ data packages cleanly with Fcitx5 and Wayland frontends without file
+ conflicts. Core typing has no GTK4/libadwaita dependency so it installs
+ cleanly on Debian 12, Ubuntu 22.04, openEuler, Kylin, and UOS.
+
+Package: ibus-auritype-setup
+Section: utils
+Architecture: all
+Multi-Arch: foreign
+Depends:
+ ${misc:Depends},
+ ibus-auritype (>= ${source:Version}),
+ python3,
+ python3-gi,
+ gir1.2-gtk-4.0,
+ gir1.2-adw-1 (>= 1.4)
+Description: GTK4/libadwaita preferences application for ibus-auritype
+ Optional graphical preferences window (auritype-setup / auritype-pinyin-setup)
+ for configuring ibus-auritype. Separated from the core input method package
+ so environments without libadwaita >= 1.4 can still install and use AuriType.
