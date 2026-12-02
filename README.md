@@ -8,7 +8,7 @@ AuriType 采用清晰的多端开源分仓架构（零 Git submodule、零大二
 
 | 仓库 | 许可 | 职责 |
 | --- | --- | --- |
-| [`auritype/libauri`](https://github.com/auritype/libauri) | **BSD-3-Clause** (+ Apache-2.0 `ferrous-opencc`) | 跨平台核心 C-ABI 运行时库、`auritype-personalizationd`、可选 `auritype-cloud-helper`、`libauri-common` 共享目录/配置、跨平台规范 `docs/specs/`，产出 Linux `.deb`/`.rpm`（含 `libauri-dev` + `auri.pc` + CMake）、Android Prefab AAR、iOS XCFramework、Windows MSVC SDK 与离线 vendored 源码包 |
+| [`auritype/libauri`](https://github.com/auritype/libauri) | **BSD-3-Clause** (+ Apache-2.0 `ferrous-opencc`) | 跨平台核心 C-ABI 引擎、`auritype-personalizationd`、可选 `auritype-cloud-helper`、`libauri-common` 共享目录/配置、跨平台规范 `docs/specs/`，产出 Linux `.deb`/`.rpm`（含 `libauri-dev` + `auri.pc` + CMake）、Android Prefab AAR、iOS XCFramework、Windows MSVC SDK 与离线 vendored 源码包 |
 | [`auritype/auritype-data`](https://github.com/auritype/auritype-data) | CC-BY-4.0 / GPL-3.0 / Unlicense / `LicenseRef-AuriRerank-Model`（DFSG 隔离） | 全平台静态词库（`.alx` / `.alx.zst` / `auritype-pinyin-data` / `auritype-wubi-data`）、4M 神经精排模型（`auritype-model-4m`，独立非自由分包）与可镜像 `data-manifest.json` |
 | **`auritype/ibus-auritype`**（本仓库） | **GPL-3.0-only** | Linux IBus 前端、Wayland/X11 候选面板、`ibus-auritype-setup` 可选设置窗、普惠体 `fonts-v1` 发行资产与单文件离线合包编排 |
 | 生态规划前端 | LGPL / GPL / Apache / MIT | `fcitx5-auritype`（KDE/UKUI/UOS Treeland/wlroots 原生 Wayland）、`wayland-auritype`、`android-auritype`、`ios-auritype`、`windows-auritype` |
@@ -26,9 +26,11 @@ AuriType 采用清晰的多端开源分仓架构（零 Git submodule、零大二
 ### 推荐安装方式
 
 - **长期标准路径（多前端并存推荐）**：通过签名 APT / DNF 仓库安装分包（`sudo apt install ibus-auritype` 或 `sudo dnf install ibus-auritype`），自动拉取 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`（并按需推荐安装 `ibus-auritype-setup` 与 `auritype-model-4m`）。
-- **公测 / 离线单文件安装**：从 Releases 下载 `auritype_<version>_<arch>.deb` 或 `.rpm`，执行 `sudo apt install ./auritype_*.deb`。
+- **公测 / 离线单文件安装**：从 Releases 下载 1 个文件 `auritype_<version>_<arch>.deb` 或 `.rpm`，执行 `sudo apt install ./auritype_*.deb`（已内置引擎、候选面板、词库、4M 模型与图形设置入口；其中 GTK4 / libadwaita 依赖降级为 `Recommends`，Ubuntu 24.04+ / Debian 13+ / Fedora 41+ 自动获得完整设置界面，Debian 12 / Ubuntu 22.04 / 麒麟 / 统信 / openEuler 等 LTS 与信创系统同样单文件无报错安装）。
 
 ### 本地开发、测试与打包
+
+详见 [`docs/build.md`](docs/build.md)：
 
 ```bash
 # 1. 拉取普惠体字体（支持 AURI_FONT_MIRROR=file:///... 离线镜像）
@@ -47,7 +49,14 @@ make bundle-deb && make verify-debs
 make vendored-tarball
 ```
 
-跨平台 C-ABI 与语义规范请参阅 [`auritype/libauri`](https://github.com/auritype/libauri) 仓库中的 `docs/specs/`；完整的多仓日常开发、联调与外部贡献流程请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
+## 文档导航
+
+- 多仓开发与贡献指南：[`CONTRIBUTING.md`](CONTRIBUTING.md)
+- 构建与打包指南：[`docs/build.md`](docs/build.md)
+- 仓库与生态布局：[`docs/architecture/repository-layout.md`](docs/architecture/repository-layout.md)
+- 跨平台规范索引：[`docs/specs/README.md`](docs/specs/README.md)（权威源位于 `auritype/libauri`）
+- 开源分仓决策记录：[`docs/governance/adr/0010-git-repository-split.md`](docs/governance/adr/0010-git-repository-split.md)
+- IBus 前端架构：[`docs/architecture/bridge.md`](docs/architecture/bridge.md)
 
 ## LICENSE
 

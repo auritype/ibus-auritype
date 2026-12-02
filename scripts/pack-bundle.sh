@@ -3,15 +3,17 @@
 #
 #   libauri1 + libauri-common + auritype-personalizationd
 #   + auritype-pinyin-data + auritype-wubi-data [+ auritype-model-4m]
-#   + ibus-auritype
+#   + ibus-auritype [+ ibus-auritype-setup]
 #   -> auritype_<ibus_version>_<arch>.deb
 #
 # NOTE:
 #   - Standard Linux distribution path is a signed APT repository with split
 #     packages so ibus-auritype and fcitx5-auritype can coexist cleanly.
-#   - ibus-auritype-setup (requiring gir1.2-gtk-4.0 + gir1.2-adw-1 >= 1.4) is
-#     intentionally kept separate (and listed in Recommends) so auritype_*.deb
-#     installs cleanly on Debian 12, Ubuntu 22.04, Kylin V10, and UOS V20.
+#   - ibus-auritype-setup's 4 launcher/desktop files are merged into this
+#     single-file bundle, while its GTK4/libadwaita (>= 1.4) dependencies are
+#     placed in Recommends (not Depends): modern desktops (Ubuntu 24.04+,
+#     Debian 13+) get the settings GUI automatically, while Debian 12,
+#     Ubuntu 22.04, Kylin V10, and UOS V20 still install cleanly with 1 file.
 #   - Upstream packages may carry independent versions (e.g. libauri 2.1.0-1,
 #     auritype-data 2026.12.02-1, ibus-auritype 2.0.1-1); each bundled package's
 #     exact version is preserved in Provides.
@@ -61,6 +63,7 @@ PERS_DEB="$(one_deb 'auritype-personalizationd_*.deb' 'auritype-personalizationd
 DATA_DEB="$(one_deb 'auritype-pinyin-data_*.deb' 'auritype-pinyin-data')"
 WUBI_DEB="$(one_deb 'auritype-wubi-data_*.deb' 'auritype-wubi-data')"
 IBUS_DEB="$(one_deb 'ibus-auritype_*.deb' 'ibus-auritype')"
+SETUP_DEB="$(opt_deb 'ibus-auritype-setup_*.deb' 'ibus-auritype-setup')"
 MODEL_DEB="$(opt_deb 'auritype-model-4m_*.deb' 'auritype-model-4m')"
 
 ver_of() { dpkg-deb -f "$1" Version; }
@@ -89,6 +92,9 @@ BUNDLED_DEBS=(
   "${WUBI_DEB}"
   "${IBUS_DEB}"
 )
+if [ -n "${SETUP_DEB}" ]; then
+  BUNDLED_DEBS+=("${SETUP_DEB}")
+fi
 if [ -n "${MODEL_DEB}" ]; then
   BUNDLED_DEBS+=("${MODEL_DEB}")
 fi
@@ -297,13 +303,25 @@ seen_recs = set()
 recommends = []
 
 for p in ctrl_paths:
-    for item in split_deps(field(p, "Depends")):
-        if not keep(item) or item in seen_deps:
-            continue
-        seen_deps.add(item)
-        deps.append(item)
+    pkg = field(p, "Package")
+    # Demote ibus-auritype-setup's GTK4/libadwaita (>= 1.4) Depends into
+    # Recommends on the single-file bundle so Debian 12 / Ubuntu 22.04 /
+    # Kylin / UOS install cleanly while Ubuntu 24.04+ / Debian 13+ pull the
+    # GUI deps automatically via Recommends.
+    if pkg == "ibus-auritype-setup":
+        for item in split_deps(field(p, "Depends")):
+            if not keep(item) or item in seen_deps or item in seen_recs:
+                continue
+            seen_recs.add(item)
+            recommends.append(item)
+    else:
+        for item in split_deps(field(p, "Depends")):
+            if not keep(item) or item in seen_deps:
+                continue
+            seen_deps.add(item)
+            deps.append(item)
     for item in split_deps(field(p, "Recommends")):
-        if not keep(item) or item in seen_recs:
+        if not keep(item) or item in seen_deps or item in seen_recs:
             continue
         seen_recs.add(item)
         recommends.append(item)
@@ -329,8 +347,9 @@ description = """Chinese input methods for IBus (offline / public-beta single-fi
  .
  For multi-frontend setups (side-by-side IBus + Fcitx5) or DFSG-strict
  repositories, prefer the split packages from the APT repository instead.
- The optional GTK4 settings GUI remains separate in ibus-auritype-setup so
- this bundle installs cleanly on Debian 12, Ubuntu 22.04, Kylin, and UOS."""
+ The GTK4 settings launcher is included while its gir1.2-adw-1 (>= 1.4)
+ runtime remains in Recommends so this single file installs cleanly on both
+ Ubuntu 24.04+/Debian 13+ (with GUI) and Debian 12/Ubuntu 22.04/Kylin/UOS."""
 
 lines = [
     "Package: auritype",

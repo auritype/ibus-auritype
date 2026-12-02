@@ -76,6 +76,7 @@ PERS_RPM="$(one_rpm 'auritype-personalizationd-*.rpm' 'auritype-personalizationd
 DATA_RPM="$(one_rpm 'auritype-pinyin-data-*.noarch.rpm' 'auritype-pinyin-data')"
 WUBI_RPM="$(one_rpm 'auritype-wubi-data-*.noarch.rpm' 'auritype-wubi-data')"
 IBUS_RPM="$(one_rpm 'ibus-auritype-[0-9]*.rpm' 'ibus-auritype')"
+SETUP_RPM="$(opt_rpm 'ibus-auritype-setup-*.noarch.rpm' 'ibus-auritype-setup')"
 MODEL_RPM="$(opt_rpm 'auritype-model-4m-*.noarch.rpm' 'auritype-model-4m')"
 
 query() { rpm -qp --qf "$2" "$1"; }
@@ -86,6 +87,7 @@ LIB_ARCH="$(query "${LIB_RPM}" '%{ARCH}')"
 [ "${LIB_ARCH}" = "${IBUS_ARCH}" ] || die "arch mismatch: ${LIB_ARCH} vs ${IBUS_ARCH}"
 
 BUNDLED_RPMS=("${LIB_RPM}" "${COMMON_RPM}" "${PERS_RPM}" "${DATA_RPM}" "${WUBI_RPM}" "${IBUS_RPM}")
+[ -n "${SETUP_RPM}" ] && BUNDLED_RPMS+=("${SETUP_RPM}")
 [ -n "${MODEL_RPM}" ] && BUNDLED_RPMS+=("${MODEL_RPM}")
 
 STAGE="$(mktemp -d "${TMPDIR:-/tmp}/auri-rpm-bundle-XXXXXX")"
@@ -137,11 +139,17 @@ def keep(item):
 reqs, recs = [], []
 seen_req, seen_rec = set(), set()
 for r in rpms:
-    for item in lines_of(r, "--requires"):
-        if keep(item) and item not in seen_req:
-            seen_req.add(item); reqs.append(item)
+    name = q(r, "%{NAME}")
+    if name == "ibus-auritype-setup":
+        for item in lines_of(r, "--requires"):
+            if keep(item) and item not in seen_req and item not in seen_rec:
+                seen_rec.add(item); recs.append(item)
+    else:
+        for item in lines_of(r, "--requires"):
+            if keep(item) and item not in seen_req:
+                seen_req.add(item); reqs.append(item)
     for item in lines_of(r, "--recommends"):
-        if keep(item) and item not in seen_rec:
+        if keep(item) and item not in seen_req and item not in seen_rec:
             seen_rec.add(item); recs.append(item)
 
 with open(out_path, "w", encoding="utf-8") as fh:

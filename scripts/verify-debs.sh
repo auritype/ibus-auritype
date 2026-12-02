@@ -175,17 +175,22 @@ if [ "${#bundle_debs[@]}" -eq 1 ]; then
   ok "bundle deb: $(basename "${BUNDLE_DEB}")"
 
   bundle_deps="$(dpkg-deb -f "${BUNDLE_DEB}" Depends)"
-  for forbidden_dep in libauri1 libauri-common auritype-personalizationd auritype-pinyin-data auritype-wubi-data auritype-model-4m ibus-auritype gir1.2-adw-1 gir1.2-gtk-4.0; do
+  bundle_recs="$(dpkg-deb -f "${BUNDLE_DEB}" Recommends)"
+  for forbidden_dep in libauri1 libauri-common auritype-personalizationd auritype-pinyin-data auritype-wubi-data auritype-model-4m ibus-auritype ibus-auritype-setup gir1.2-adw-1 gir1.2-gtk-4.0; do
     echo "${bundle_deps}" | grep -Eq "(^|, )${forbidden_dep}( |,|$)" \
       && die "bundle Depends must NOT contain ${forbidden_dep}: ${bundle_deps}"
   done
-  ok "bundle Depends clean (system packages only; LTS/Xinchuang safe)"
+  echo "${bundle_recs}" | grep -q 'gir1.2-adw-1' \
+    || die "bundle Recommends should include gir1.2-adw-1 for automatic GUI on modern desktops: ${bundle_recs}"
+  ok "bundle Depends clean (system packages only; GTK4/Adw in Recommends for LTS/Xinchuang + Ubuntu 24.04+)"
 
   bundle_list="$(dpkg-deb -c "${BUNDLE_DEB}")"
   for path in \
     usr/libexec/ibus-auritype \
     usr/libexec/auritype-panel \
     usr/libexec/auritype-personalizationd \
+    usr/bin/auritype-setup \
+    usr/share/applications/com.auritype.Setup.desktop \
     usr/share/auritype/ibus-VERSION \
     usr/share/auritype/config/config.toml \
     usr/share/auritype/emoji/emoji.bin \
