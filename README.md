@@ -47,7 +47,7 @@ make bundle-deb && make verify-debs
 make vendored-tarball
 ```
 
-跨平台 C-ABI 与语义规范请参阅 [`auritype/libauri`](https://github.com/auritype/libauri) 仓库中的 `docs/specs/`。
+跨平台 C-ABI 与语义规范请参阅 [`auritype/libauri`](https://github.com/auritype/libauri) 仓库中的 `docs/specs/`；完整的多仓日常开发、联调与外部贡献流程请阅读 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
 ## LICENSE
 
