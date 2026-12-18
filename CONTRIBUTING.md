@@ -157,7 +157,7 @@ git clone https://github.com/auritype/ibus-auritype.git
 
 - **镜像环境变量**：所有资源下载脚本均禁止硬编码单一域名，支持覆盖为国内镜像或本地离线目录（`file:///...`）。优先级：具体变量 > 统一镜像根 > 默认 GitHub Releases：
   - `AURI_MIRROR`（统一镜像根）：设置一次即可。首选**扁平布局**——一个目录/网址里按文件名平铺三仓全部资产（词库 `.alx`、模型、字体、上游 `.deb`/`.rpm` 文件名天然全局唯一）；旧的 org 布局 `<AURI_MIRROR>/<repo>/releases/download/<tag>/…` 及 `<mirror>/<tag>/…` 仍自动回退。镜像目录可用 `auritype-data` 仓的 `make export-mirror`（或 `make export-mirror TAR=zst` 打成单个 `auritype-assets.tar.zst`）一键生成，如 `AURI_MIRROR=file:///mnt/mirror/auritype` 或 `https://你的域名/auritype/`
-  - **本地复用**：多仓开发机上 `libauri` 的 `make fetch-lexicons` 会硬链接同级 `../auritype-data/downloaded/` 或系统 `/usr/share/auritype/lexicons` 中已有的词库（`AURI_NO_LEXICON_REUSE=1` 禁用），`make test` 在 `data/lexicons` 缺失时经 `AURI_LEXICON_ROOT` 自动复用同一批文件，不再重复下载第二份
+  - **本地复用**：多仓开发机上 `libauri` 的 `make fetch-lexicons` 会硬链接同级 `../auritype-data/lexicons/` 或系统 `/usr/share/auritype/lexicons` 中已有的词库（`AURI_NO_LEXICON_REUSE=1` 禁用），`make test` 在 `data/lexicons` 缺失时经 `AURI_LEXICON_ROOT` 自动复用同一批文件，不再重复下载第二份
   - `AURI_DATA_MIRROR`：覆盖 `auritype-data` 词库、模型与数据包源
   - `AURI_LIBAURI_MIRROR`：覆盖 `libauri` Release 产物源（合包 remote 模式）
   - `AURI_FONT_MIRROR`：覆盖 `ibus-auritype` `fonts-v1` 字体源
