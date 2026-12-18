@@ -16,7 +16,7 @@ UPSTREAM ?= remote
 
 .DEFAULT_GOAL := help
 
-.PHONY: help clean distclean fetch fetch-fonts test check-version \
+.PHONY: help clean fetch fetch-fonts test check-version \
         deb debs bundle-deb verify-debs rpm rpms bundle-rpm verify-rpms \
         vendored-tarball dev-install
 
@@ -30,8 +30,7 @@ help:
 	@echo "  test             Run panel Rust tests + bridge Python tests"
 	@echo "  check-version    Check VERSION <-> packaging/debian/changelog <-> IBus XML"
 	@echo "  dev-install      Build panel & install frontend to system paths (do not sudo)"
-	@echo "  clean            Remove panel/bridge/packaging build caches (keeps dist/)"
-	@echo "  distclean        clean + remove dist/ and fetched panel fonts (fresh-clone state)"
+	@echo "  clean            Remove panel/bridge/packaging build caches (keeps dist/ and fetched assets)"
 	@echo ""
 	@echo "Packaging targets:"
 	@echo "  deb              Build split ibus-auritype + ibus-auritype-setup .debs"
@@ -49,10 +48,8 @@ clean:
 	$(MAKE) -C "$(ROOT)/bridge" clean
 	@echo "clean: caches removed; dist/ kept"
 
-distclean: clean
-	rm -rf "$(DIST)"
-	rm -f "$(ROOT)/panel/data/fonts/"*.ttf
-
+# 回到新鲜克隆状态需在 clean 之外手动另删 dist/ 与已拉取字体（未入库文件）：
+#   rm -rf dist panel/data/fonts/*.ttf
 fetch-fonts:
 	bash "$(ROOT)/scripts/fetch-fonts.sh"
 
