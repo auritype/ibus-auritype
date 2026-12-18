@@ -55,10 +55,10 @@ ibus-daemon
 证据入口：
 
 - Panel：`bridge/src/auri/panel/client.py`、`adapters/service/ibus_service.py`
-- Personalization：`bin/ibus-auritype`、`data/systemd/user/auritype-personalization.{socket,service}`、`deps/libauri/crates/personalizationd`
-- Remote outbox：`deps/libauri/c-abi/src/abi/shim/remote.rs`、`personalization-boundaries.md` §5
-- On-device Worker / CloudMux：`deps/libauri/c-abi/src/abi/shim/{session,ondevice_worker,cloud_mux,session_registry}.rs`
-- UserDict WAL：`deps/libauri/crates/lexical/src/userdict.rs`
+- Personalization：`bin/ibus-auritype`、`data/systemd/user/auritype-personalization.{socket,service}`、libauri 仓 `crates/personalizationd`
+- Remote outbox：libauri 仓 `c-abi/src/abi/shim/remote.rs`、`personalization-boundaries.md` §5
+- On-device Worker / CloudMux：libauri 仓 `c-abi/src/abi/shim/{session,ondevice_worker,cloud_mux,session_registry}.rs`
+- UserDict WAL：libauri 仓 `crates/lexical/src/userdict.rs`
 
 ## 3. 故障隔离检查（P2-2 五问）
 

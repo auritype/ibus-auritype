@@ -25,7 +25,7 @@ traces-to:
 | mode | 判定 | `CARGO_TARGET_DIR` |
 |------|------|-------------------|
 | `installed` | `auri` 包位于 `/usr/share/auritype/python` | **忽略**（启动器亦 `unset`） |
-| `dev` | 源码树 `ibus/src` | 可参与候选 |
+| `dev` | 源码检出 `bridge/src/auri` | 可参与候选 |
 
 显式 override 永远优先：`AURI_CABI_LIB`、`AURITYPE_PANEL`、`AURI_LEXICON_ROOT`、
 `AURI_CONFIG_PATH` / `AURI_SYSTEM_CONFIG_PATH`。
@@ -34,7 +34,7 @@ traces-to:
 
 | 允许 | 禁止 |
 |------|------|
-| `sudo make -C deps/libauri reload` 后普通终端 `ibus restart` | 把 `AURI_CABI_LIB` 等写入 `~/.config/systemd/user/**/*.service.d/*.conf` |
+| 在同级 libauri 检出执行 `sudo make -C ../libauri reload`（或重装 `libauri1` 包）后普通终端 `ibus restart` | 把 `AURI_CABI_LIB` 等写入 `~/.config/systemd/user/**/*.service.d/*.conf` |
 | 当前 shell **一次性** `AURI_CABI_LIB=… command` | 写入 `~/.config/environment.d/*.conf` 或其它登录期长期继承 |
 
 临时环境不得固化。违规时 `ResolvedRuntime.anomalies` 含 `persisted_artifact_env_dropin`，
@@ -51,7 +51,7 @@ traces-to:
 
 ## 重载引擎与 daemon 会话安全
 
-装包或 `make -C deps/libauri reload` 之后，用 `ibus restart` 重载引擎：daemon 由 systemd 用户单元
+装包或在同级 libauri 检出执行 `sudo make -C ../libauri reload` 之后，用 `ibus restart` 重载引擎：daemon 由 systemd 用户单元
 `org.freedesktop.IBus.session.GNOME.service` 托管，会重新拉起引擎与面板；
 `auritype-xim.service` 的监督循环会在 30s 内补起 `ibus-x11`。
 **不要**为换库在该单元下长期挂 `Environment=AURI_CABI_LIB=…` drop-in。

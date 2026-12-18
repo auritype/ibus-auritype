@@ -34,21 +34,7 @@ git clone git@github.com:auritype/ibus-auritype.git
 
 ### 2. 首次初始化本机运行环境（只需做一次）
 
-1. **安装系统级编译与运行依赖**。开发安装不依赖 `dpkg` 或 `rpm`，两边只是编译器包名不同。
-   Debian / Ubuntu / 麒麟 / 统信：
-   ```bash
-   sudo apt update
-   sudo apt install -y build-essential pkg-config \
-     libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
-     python3 python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest ibus
-   ```
-   Fedora / openEuler：
-   ```bash
-   sudo dnf install -y gcc make pkgconf-pkg-config \
-     cairo-devel pango-devel glib2-devel fontconfig-devel \
-     python3 python3-gobject python3-cairo ibus cargo rustc
-   ```
-   > Rust >= 1.85（MSRV），系统 `rustc` 或 `rustup` 均可。不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。打正式分包时再装 `debhelper` 或 `rpm-build`。
+1. **安装系统级编译与运行依赖（唯一清单见 [`docs/build.md`](docs/build.md) §1）**，按发行版执行其中的 apt 或 dnf 命令。Rust 由仓库根 `rust-toolchain.toml` 钉版（rustup 自动安装；发行版 `rustc` 满足下限亦可）。打正式分包时再装 `debhelper` 或 `rpm-build`。
 
 2. **拉取并安装静态词库与可选 4M 模型**。文件装到 `/usr/share/auritype/lexicons` 与 `models`，deb 与 rpm 机器同一条命令：
    ```bash
@@ -175,7 +161,17 @@ git clone https://github.com/auritype/ibus-auritype.git
   - `AURI_DATA_MIRROR`：覆盖 `auritype-data` 词库、模型与数据包源
   - `AURI_LIBAURI_MIRROR`：覆盖 `libauri` Release 产物源（合包 remote 模式）
   - `AURI_FONT_MIRROR`：覆盖 `ibus-auritype` `fonts-v1` 字体源
-- **共享缓存**：词库/模型/字体按 SHA-256 内容寻址缓存在 `${AURI_CACHE_DIR:-~/.cache/auritype}/sha256/`（`AURI_CACHE_DIR=off` 禁用），跨仓只下载一次；合包 remote 下载改由 Release 的 `SHA256SUMS` 校验完整性。各仓入口统一为 `make fetch`（资产 + Cargo 依赖）。
+- **共享缓存**：词库/模型/字体按 SHA-256 内容寻址缓存在 `${AURI_CACHE_DIR:-~/.cache/auritype}/sha256/`（`AURI_CACHE_DIR=off` 禁用），跨仓只下载一次；合包 remote 下载改由 Release 的 `SHA256SUMS` 校验完整性。各仓入口统一为 `make fetch`（资产 + Cargo 依赖；ibus 的 Python dev 依赖另行 `make -C bridge init`）。
+- **其它常用环境变量**（各脚本头注释为细则）：
+
+  | 变量 | 语义 |
+  |---|---|
+  | `AURI_LEXICON_ROOT` | 词库根（其下含 `pinyin/`、`wubi86/`、`wubi98/`）；**空串 = 显式禁用全保真加载**（冒烟模式），未设置 = 自动探测链（仓内 → 同级 auritype-data → 系统安装） |
+  | `AURI_LEXICON_TAG` / `AURI_FONT_TAG` | 覆盖词库 / 字体 Release tag（缺省从同级 auritype-data 的 `data-manifest.json` 派生 / `fonts-v1`） |
+  | `AURI_4M_MODEL` | 4M 模型文件路径（测试定位模型用；缺省 `/usr/share/auritype/models/…`） |
+  | `AURI_NO_LEXICON_REUSE=1` | libauri 取词库时不复用同级/系统已有份，强制重新下载到仓内 |
+  | `AURI_SKIP_FETCH=1` | libauri 已有词库且 SHA-256 校验通过时跳过下载，缺失则报错（离线 CI 用） |
+  | `LIBAURI_SRC` / `AURITYPE_DATA_SRC` / `IBUS_SRC` | 指定同级检出目录（缺省为相对路径的同级仓） |
 - **合包双模式**：默认 `remote` 按 `packaging/upstream-pins.env` 从 Release/镜像下载钉扎包（单仓 checkout + CI 即可发版）；多仓本地联调加 `UPSTREAM=local`（如 `make bundle-deb UPSTREAM=local`，或 `AURI_UPSTREAM_SOURCE=local`），只复制同级 `../libauri/dist` 与 `../auritype-data/dist` 里已经打好的 `.deb` 或 `.rpm`（可用 `LIBAURI_SRC` / `AURITYPE_DATA_SRC` 指定检出目录）。目录里还没有包时，会在对应仓库执行 `make debs` 或 `make rpms`。
 - **100% 断网源码重建**：每个正式 Release 均同步提供 `libauri-X.Y.Z-vendored.tar.xz` 与 `ibus-auritype-X.Y.Z-vendored.tar.xz`（内置 `vendor/` 与 `.cargo/config.toml`），解压后在无外网构建机上可直接以 `--offline --locked` 完成全部编译与打包。
 

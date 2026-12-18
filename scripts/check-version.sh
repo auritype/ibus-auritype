@@ -80,6 +80,37 @@ if grep -Eq '版本[[:space:]]+[0-9]' "${about}"; then
 fi
 echo "OK  about page reads package version"
 
+# Cross-repo pin consistency: packaging/upstream-pins.env must agree with
+# sibling checkouts' single sources of truth when they are present
+# (auritype-data data-manifest.json tags, libauri VERSION). Standalone
+# clones without siblings skip silently.
+PINS_FILE="${ROOT}/packaging/upstream-pins.env"
+pin_val() { sed -n "s/^$1=//p" "${PINS_FILE}" | head -n1; }
+DATA_MANIFEST="${AURITYPE_DATA_SRC:-${ROOT}/../auritype-data}/data-manifest.json"
+if [ -f "${DATA_MANIFEST}" ] && command -v python3 >/dev/null 2>&1; then
+  want_lex="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("lexicons_tag",""))' "${DATA_MANIFEST}")"
+  want_model="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8")).get("model_4m_tag",""))' "${DATA_MANIFEST}")"
+  if [ -n "${want_lex}" ] && [ "$(pin_val AURITYPE_DATA_LEXICONS_TAG)" != "${want_lex}" ]; then
+    echo "ERROR: upstream-pins AURITYPE_DATA_LEXICONS_TAG=$(pin_val AURITYPE_DATA_LEXICONS_TAG) ≠ auritype-data lexicons_tag=${want_lex}" >&2
+    exit 1
+  fi
+  if [ -n "${want_model}" ] && [ "$(pin_val AURITYPE_DATA_MODEL_TAG)" != "${want_model}" ]; then
+    echo "ERROR: upstream-pins AURITYPE_DATA_MODEL_TAG=$(pin_val AURITYPE_DATA_MODEL_TAG) ≠ auritype-data model_4m_tag=${want_model}" >&2
+    exit 1
+  fi
+  echo "OK  upstream-pins data tags match sibling auritype-data manifest"
+fi
+LIBAURI_ROOT_PIN="${LIBAURI_SRC:-${ROOT}/../libauri}"
+if [ -f "${LIBAURI_ROOT_PIN}/VERSION" ]; then
+  lib_ver="$(tr -d '[:space:]' < "${LIBAURI_ROOT_PIN}/VERSION")"
+  if [ "$(pin_val LIBAURI_DEB_VERSION)" != "${lib_ver}" ] \
+    || [ "$(pin_val LIBAURI_TAG)" != "v${lib_ver%%-*}" ]; then
+    echo "ERROR: upstream-pins libauri pins (TAG=$(pin_val LIBAURI_TAG) DEB_VERSION=$(pin_val LIBAURI_DEB_VERSION)) ≠ sibling libauri VERSION=${lib_ver}" >&2
+    exit 1
+  fi
+  echo "OK  upstream-pins libauri ${lib_ver} matches sibling libauri VERSION"
+fi
+
 if [ -n "${PKG_DIR}" ]; then
   [ -d "${PKG_DIR}" ] || { echo "ERROR: packages 目录不存在: ${PKG_DIR}" >&2; exit 1; }
   shopt -s nullglob

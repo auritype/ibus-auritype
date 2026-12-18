@@ -26,6 +26,7 @@ help:
 	@echo "Frontend targets:"
 	@echo "  fetch-fonts      Download Alibaba PuHuiTi 3.0 fonts (supports AURI_FONT_MIRROR)"
 	@echo "  fetch            Download fonts + panel Cargo crates (shared cache, mirror-aware)"
+	@echo "                   (Python dev deps are separate: make -C bridge init)"
 	@echo "  test             Run panel Rust tests + bridge Python tests"
 	@echo "  check-version    Check VERSION <-> packaging/debian/changelog <-> IBus XML"
 	@echo "  dev-install      Build panel & install frontend to system paths (do not sudo)"

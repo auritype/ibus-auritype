@@ -19,7 +19,7 @@ traces-to:
 
 - **核心运行时**：[`auritype/libauri`](https://github.com/auritype/libauri) 提供 `libauri1`、`libauri-dev`、`libauri-common`、`auritype-personalizationd`、`auritype-cloud-helper`。
 - **词库与 4M 模型**：[`auritype/auritype-data`](https://github.com/auritype/auritype-data) 提供 `auritype-pinyin-data`、`auritype-wubi-data`、`auritype-model-4m` 及 `data-manifest.json`。
-- **本仓库**：仅构建 `auritype-panel`（Rust，MSRV 1.85）与 Python IBus 桥接，产出 `ibus-auritype` 与可选 `ibus-auritype-setup`，并提供单文件离线合包编排。
+- **本仓库**：仅构建 `auritype-panel`（Rust，MSRV 1.93，见仓库根 `rust-toolchain.toml`）与 Python IBus 桥接，产出 `ibus-auritype` 与可选 `ibus-auritype-setup`，并提供单文件离线合包编排。
 
 ### 编译期系统依赖（Debian / Ubuntu / 麒麟 / 统信）
 
@@ -30,7 +30,7 @@ sudo apt install -y build-essential debhelper dpkg-dev pkg-config \
   python3 python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest
 ```
 
-> 注意：不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖，也不再强钉 `rust-toolchain.toml`（Rust >= 1.85 系统编译器或 rustup 均可直接编译）。
+> 注意：不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。工具链由仓库根 `rust-toolchain.toml` 钉版（panel MSRV 1.93，rustup 自动安装）；发行版 `rustc >= 1.93` 亦可（此时该文件被忽略）。引擎侧 libauri 的钉版/MSRV 见其仓库根 `rust-toolchain.toml`（1.98）。
 
 ## 2. 字体资产获取（可镜像 / 支持离线）
 

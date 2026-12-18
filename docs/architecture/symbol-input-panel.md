@@ -57,7 +57,7 @@ SymbolPad 是独立的插入工具，不与组合融合：**有拼音在组合�
 
 ## 5. 数据
 
-- 独立 `deps/libauri/data/symbol/symbol.bin`（`AURISYM1`），16 个商业级主类 + 二级子分组：表情 / 颜文字 / 全角 / 半角 / 特殊 / 序号 / 数学 / 单位 / 角标 / 箭头 / 制表 / 拼音 / 希腊 / 外文 / 音标 / 盲文
+- 独立 `data/symbol/symbol.bin`（`AURISYM1`，位于 libauri 仓），16 个商业级主类 + 二级子分组：表情 / 颜文字 / 全角 / 半角 / 特殊 / 序号 / 数学 / 单位 / 角标 / 箭头 / 制表 / 拼音 / 希腊 / 外文 / 音标 / 盲文
 - Recent：`~/.local/share/auritype/symbol-recent.bin`（`AURISMR1`），MRU 16，原子写；存 surface 非分页 index
 - 打包只吃 pinned `symbol.bin`；导入失败不得静默缺表
 

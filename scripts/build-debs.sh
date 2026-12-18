@@ -194,6 +194,7 @@ chmod +x "${SRC}/packaging/debian/rules"
 if command -v dpkg-checkbuilddeps >/dev/null 2>&1; then
   unmet="$(cd "${SRC}/packaging" && dpkg-checkbuilddeps 2>&1 || true)"
   if [ -n "${unmet}" ]; then
+    # shellcheck disable=SC2034 # non_rust is tested on the next line
     non_rust="$(printf '%s\n' "${unmet}" \
       | sed -E 's/.*Unmet build dependencies: *//' \
       | tr ' ' '\n' \

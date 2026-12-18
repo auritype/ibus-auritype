@@ -52,6 +52,7 @@ one_rpm() {
   local pattern="$1" label="$2"
   local raw=() main=()
   shopt -s nullglob
+  # shellcheck disable=SC2206 # ${pattern} is an intentional unquoted glob
   raw=("${RPM_DIR}"/${pattern})
   shopt -u nullglob
   mapfile -t main < <(filter_main "${raw[@]}")
@@ -63,6 +64,7 @@ opt_rpm() {
   local pattern="$1" label="$2"
   local raw=() main=()
   shopt -s nullglob
+  # shellcheck disable=SC2206 # ${pattern} is an intentional unquoted glob
   raw=("${RPM_DIR}"/${pattern})
   shopt -u nullglob
   mapfile -t main < <(filter_main "${raw[@]}")

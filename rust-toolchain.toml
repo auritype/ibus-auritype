@@ -1,0 +1,7 @@
+# Pinned development toolchain (channel = verified rust-version floor 1.93;
+# locked deps floor is 1.92, e.g. pangocairo-sys).
+# rustup users get this automatically on first cargo invocation in the repo;
+# distribution-packaged rustc >= 1.93 works too (the file is ignored then).
+[toolchain]
+channel = "1.93"
+profile = "default"

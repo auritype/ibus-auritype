@@ -9,8 +9,10 @@
 # Usage (from repo root, do NOT prefix with sudo):
 #   bash scripts/dev-install.sh
 #   bash scripts/dev-install.sh --check
+# shellcheck disable=SC2178 # fname/missing scalars; FONTS-array iteration false positive in install_fonts_or_skip
 set -euo pipefail
 
+# shellcheck disable=SC1007 # CDPATH= is an intentional env prefix for cd, not an assignment typo
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 FONT_DIR="$ROOT/panel/data/fonts"
 FONTS=(
@@ -58,9 +60,10 @@ EOF
 }
 
 install_fonts_or_skip() {
-  local font missing=0
-  for font in "${FONTS[@]}"; do
-    [[ -f "$FONT_DIR/$font" ]] || missing=1
+  local fname
+  local missing=0
+  for fname in "${FONTS[@]}"; do
+    [[ -f "$FONT_DIR/$fname" ]] || missing=1
   done
   if ((missing)); then
     echo "SKIP: fonts missing in $FONT_DIR (run scripts/fetch-fonts.sh; panel falls back to system sans-serif)."

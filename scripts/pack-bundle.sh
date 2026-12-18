@@ -38,6 +38,7 @@ one_deb() {
   local label="$2"
   local files=()
   shopt -s nullglob
+  # shellcheck disable=SC2206 # ${pattern} is an intentional unquoted glob
   files=("${PKG_DIR}"/${pattern})
   shopt -u nullglob
   [ "${#files[@]}" -eq 1 ] || die "expected exactly 1 ${label} (${pattern}), found ${#files[@]}"
@@ -49,6 +50,7 @@ opt_deb() {
   local label="$2"
   local files=()
   shopt -s nullglob
+  # shellcheck disable=SC2206 # ${pattern} is an intentional unquoted glob
   files=("${PKG_DIR}"/${pattern})
   shopt -u nullglob
   [ "${#files[@]}" -le 1 ] || die "expected at most 1 ${label} (${pattern}), found ${#files[@]}"
