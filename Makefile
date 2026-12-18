@@ -31,7 +31,7 @@ help:
 	@echo "  check-version    Check VERSION <-> packaging/debian/changelog <-> IBus XML"
 	@echo "  dev-install      Build panel & install frontend to system paths (do not sudo)"
 	@echo "  clean            Remove panel/bridge/packaging build caches (keeps dist/)"
-	@echo "  distclean        clean + remove dist/"
+	@echo "  distclean        clean + remove dist/ and fetched panel fonts (fresh-clone state)"
 	@echo ""
 	@echo "Packaging targets:"
 	@echo "  deb              Build split ibus-auritype + ibus-auritype-setup .debs"
@@ -51,6 +51,7 @@ clean:
 
 distclean: clean
 	rm -rf "$(DIST)"
+	rm -f "$(ROOT)/panel/data/fonts/"*.ttf
 
 fetch-fonts:
 	bash "$(ROOT)/scripts/fetch-fonts.sh"
