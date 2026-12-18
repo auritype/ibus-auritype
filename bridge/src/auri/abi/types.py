@@ -578,7 +578,9 @@ def load_cabi(path: str | None = None):
         detail = "\n" + format_runtime_report(snap, full=True)
     raise FileNotFoundError(
         f"Could not locate or load {LIB_NAME}. Tried:\n  {tried}\n"
-        f"Build it with: (cd runtime && cargo build -p auri)"
+        f"Install libauri1, or build the sibling libauri checkout "
+        f"(make -C ../libauri build && sudo make -C ../libauri install), "
+        f"or set AURI_CABI_LIB=<path to libauri.so>"
         f"{detail}"
     ) from last_err
 

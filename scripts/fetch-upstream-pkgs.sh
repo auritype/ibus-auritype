@@ -56,6 +56,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Normalize uname-style arch names to dpkg names for .deb file names
+# (dpkg --print-architecture already yields amd64/arm64; uname -m does not).
+case "${ARCH}" in
+  x86_64) ARCH=amd64 ;;
+  aarch64) ARCH=arm64 ;;
+esac
+
 case "${UPSTREAM_MODE}" in
   remote|local) ;;
   *) echo "ERROR: --upstream must be remote|local, got: ${UPSTREAM_MODE}" >&2; exit 2 ;;

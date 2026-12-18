@@ -29,18 +29,28 @@ check_tree() {
 }
 
 check_upstream_runtime() {
-  if ! ldconfig -p 2>/dev/null | grep -q 'libauri\.so\.1' \
-    && [[ ! -f /usr/local/lib/libauri.so.1 ]] \
-    && [[ ! -f "${LIBAURI_SRC:-$ROOT/../libauri}/target/release/libauri.so" ]]; then
-    echo "WARNING: libauri.so.1 not detected on system (install libauri1 + libauri-common + auritype-personalizationd)." >&2
+  # A full frontend install is useless without its runtime upstreams; fail
+  # here with the remediation instead of installing a broken engine. Escape
+  # hatch for panel/bridge-only work: AURI_ALLOW_MISSING_UPSTREAM=1.
+  if [[ "${AURI_ALLOW_MISSING_UPSTREAM:-0}" == "1" ]]; then
+    echo "WARNING: AURI_ALLOW_MISSING_UPSTREAM=1 — skipping upstream runtime checks" >&2
+    return 0
   fi
-  if [[ ! -f /usr/share/auritype/lexicons/pinyin/manifest.json ]]; then
-    echo "WARNING: /usr/share/auritype/lexicons/pinyin/manifest.json not found (install auritype-pinyin-data)." >&2
+  local lib_src="${LIBAURI_SRC:-$ROOT/../libauri}"
+  if ! ldconfig -p 2>/dev/null | grep -q 'libauri\.so\.1' \
+    && [[ ! -f /usr/local/lib/libauri.so.1 ]]; then
+    if [[ -f "${lib_src}/target/release/libauri.so" ]]; then
+      die "libauri.so.1 is built in ${lib_src} but not installed system-wide. Run: sudo make -C ${lib_src} install"
+    fi
+    die "libauri.so.1 not found. Install libauri1 + libauri-common + auritype-personalizationd, or build the sibling checkout: make -C ../libauri build && sudo make -C ../libauri install"
+  fi
+  if [[ ! -f /usr/share/auritype/lexicons/pinyin/segments/base-1.alx ]]; then
+    die "pinyin lexicon not installed under /usr/share/auritype/lexicons. Install auritype-pinyin-data, or: make -C ../auritype-data fetch && sudo make -C ../auritype-data install"
   fi
 }
 
 check_tools() {
-  command -v cargo >/dev/null 2>&1 || die "cargo not found (install rustc/cargo >= 1.85)"
+  command -v cargo >/dev/null 2>&1 || die "cargo not found (install via rustup; panel MSRV >= 1.93, see rust-toolchain.toml)"
   local missing=() mod apt
   while read -r mod apt; do
     pkg-config --exists "$mod" 2>/dev/null || missing+=("$apt")

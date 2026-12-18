@@ -190,6 +190,10 @@ class RuntimeBootstrapTests(unittest.TestCase):
             (root / "pinyin" / "static").mkdir(parents=True)
             self.assertFalse(is_lexicon_root(root))
             (root / "pinyin" / "manifest.json").write_text("{}\n")
+            # Manifest alone (fresh auritype-data clone shape) is not a root.
+            self.assertFalse(is_lexicon_root(root))
+            (root / "pinyin" / "segments").mkdir()
+            (root / "pinyin" / "segments" / "base-1.alx").write_text("")
             self.assertTrue(is_lexicon_root(root))
 
             with mock.patch(
@@ -204,12 +208,34 @@ class RuntimeBootstrapTests(unittest.TestCase):
     def test_lexicon_root_accepts_wubi_only_data(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            (root / "wubi86").mkdir(parents=True)
+            (root / "wubi86" / "segments").mkdir(parents=True)
             (root / "wubi86" / "manifest.json").write_text("{}\n")
+            (root / "wubi86" / "segments" / "base-1.alx").write_text("")
             self.assertTrue(is_lexicon_root(root))
-            (root / "wubi98").mkdir()
+            (root / "wubi98" / "segments").mkdir(parents=True)
             (root / "wubi98" / "manifest.json").write_text("{}\n")
+            (root / "wubi98" / "segments" / "base-1.alx").write_text("")
             self.assertEqual(missing_lexicon_spaces(root), ("pinyin",))
+
+    def test_lexicon_choice_finds_sibling_auritype_data(self) -> None:
+        """Dev workspace: lexicons fetched into the sibling auritype-data
+        checkout are found without any install or env override."""
+        with tempfile.TemporaryDirectory() as td, mock.patch.dict(
+            os.environ, {}, clear=True
+        ):
+            ws = Path(td)
+            (ws / "libauri").mkdir()
+            (ws / "libauri" / "Cargo.toml").write_text("[package]\n")
+            data_root = ws / "auritype-data"
+            seg = data_root / "lexicons" / "pinyin" / "segments"
+            seg.mkdir(parents=True)
+            (data_root / "data-manifest.json").write_text("{}\n")
+            (data_root / "lexicons" / "pinyin" / "manifest.json").write_text("{}\n")
+            (seg / "base-1.alx").write_text("")
+            auri_dir = ws / "ibus-auritype" / "bridge" / "src" / "auri"
+            choice, _ = lexicon_choice(environ={}, auri_dir=str(auri_dir))
+            self.assertEqual(choice.reason, "sibling_auritype_data_lexicons")
+            self.assertEqual(choice.path, str(data_root / "lexicons"))
 
     def test_persisted_artifact_env_dropins_detected(self) -> None:
         with tempfile.TemporaryDirectory() as td:

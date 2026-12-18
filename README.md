@@ -30,7 +30,7 @@ AuriType 采用清晰的多端开源分仓架构（零 Git submodule、零大二
 
 ### 本地开发、测试与打包
 
-详见 [`docs/build.md`](docs/build.md)：
+详见 [`docs/build.md`](docs/build.md)（先按其 §1 安装系统编译依赖；`make test` 只做面板/桥接开发、不需要 libauri 源码树，但真机运行输入法仍需已安装的 `libauri1` 与词库包，见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 首次初始化）。
 
 ```bash
 # 1. 拉取普惠体字体（支持 AURI_FONT_MIRROR=file:///... 离线镜像）

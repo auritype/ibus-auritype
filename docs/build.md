@@ -30,6 +30,13 @@ sudo apt install -y build-essential debhelper dpkg-dev pkg-config \
   python3 python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest
 ```
 
+### 编译期系统依赖（Fedora / RHEL 系）
+
+```bash
+sudo dnf install gcc pkgconf-pkgconfig cairo-devel pango-devel glib2-devel \
+  fontconfig-devel python3 python3-gobject ibus-devel python3-pytest
+```
+
 > 注意：不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。工具链由仓库根 `rust-toolchain.toml` 钉版（panel MSRV 1.93，rustup 自动安装）；发行版 `rustc >= 1.93` 亦可（此时该文件被忽略）。引擎侧 libauri 的钉版/MSRV 见其仓库根 `rust-toolchain.toml`（1.98）。
 
 ## 2. 字体资产获取（可镜像 / 支持离线）
@@ -56,6 +63,12 @@ AURI_MIRROR=file:///mnt/mirror/auritype make fetch   # 字体 + panel Cargo 依�
 ## 3. 多仓日常开发、联调与外部贡献
 
 完整的多仓并排目录结构、本机首次初始化、单仓快速联调、多仓发版顺序以及外部贡献者按需克隆指南，请直接查阅仓库根目录的 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
+
+> 只克隆本仓（无同级仓、无系统上游包）时：`make test` 及面板/桥接代码的构建
+> 不依赖 libauri 源码树；但**运行**输入法还需已安装的 `libauri1` +
+> `libauri-common` + `auritype-pinyin-data`（系统包，或按 CONTRIBUTING 从同级仓
+> 构建安装）。`make dev-install` 检测到上游缺失会直接报错并给出下一步命令，
+> 而不是装完后在运行时才失败（纯面板/桥接联调可用 `AURI_ALLOW_MISSING_UPSTREAM=1` 跳过）。
 
 快速常用命令：
 

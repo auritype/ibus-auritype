@@ -282,6 +282,17 @@ def _libauri_src(root: str) -> str | None:
     return None
 
 
+def _data_src(root: str) -> str | None:
+    """AURITYPE_DATA_SRC, else sibling ../auritype-data."""
+    override = os.environ.get("AURITYPE_DATA_SRC", "").strip()
+    if override and os.path.isfile(os.path.join(override, "data-manifest.json")):
+        return override
+    candidate = os.path.normpath(os.path.join(root, "..", "auritype-data"))
+    if os.path.isfile(os.path.join(candidate, "data-manifest.json")):
+        return candidate
+    return None
+
+
 def libauri_candidates(
     *,
     mode: RuntimeMode,
@@ -320,10 +331,9 @@ def libauri_candidates(
         arch = platform.machine()
         src = _libauri_src(root) if root else None
         if src:
-            # libauri's Makefile writes to target/<multiarch>/release so a
-            # packaged build and a side-by-side `make build` do not share
-            # one cargo dir. Fedora has no MULTIARCH; the Makefile then uses
-            # <machine>-linux-gnu.
+            # libauri's Makefile writes the plain target/<profile>/ layout.
+            # The triple/profile/arch variants below are kept for older build
+            # trees (pre-plain-layout and packaged builds).
             triple = sysconfig.get_config_var("MULTIARCH") or f"{arch}-linux-gnu"
             for profile in ("debug", "release"):
                 rel = os.path.join(src, "target", profile, LIB_NAME)
@@ -410,20 +420,28 @@ def panel_choice(
 LEXICON_CODE_SPACES = ("pinyin", "wubi86", "wubi98")
 
 
-def is_lexicon_root(path: str | os.PathLike[str]) -> bool:
-    """True when at least one known AURILEX code space has manifest.json."""
-    return any(
-        os.path.isfile(os.path.join(path, space, "manifest.json"))
-        for space in LEXICON_CODE_SPACES
+def _space_present(path: str | os.PathLike[str], space: str) -> bool:
+    base = os.path.join(path, space)
+    return os.path.isfile(os.path.join(base, "manifest.json")) and os.path.isfile(
+        os.path.join(base, "segments", "base-1.alx")
     )
+
+
+def is_lexicon_root(path: str | os.PathLike[str]) -> bool:
+    """True when a known AURILEX code space has manifest + segment.
+
+    Manifest alone is not enough: a fresh auritype-data clone tracks
+    manifest.json before any fetch downloads the segment, and picking such a
+    root would only fail at load time. Mirrors libauri's
+    `lexicon_root_valid_for`.
+    """
+    return any(_space_present(path, space) for space in LEXICON_CODE_SPACES)
 
 
 def missing_lexicon_spaces(path: str | os.PathLike[str]) -> tuple[str, ...]:
     """Known code spaces absent from this root (for doctor / warnings)."""
     return tuple(
-        space
-        for space in LEXICON_CODE_SPACES
-        if not os.path.isfile(os.path.join(path, space, "manifest.json"))
+        space for space in LEXICON_CODE_SPACES if not _space_present(path, space)
     )
 
 
@@ -446,6 +464,12 @@ def lexicon_choice(
         dev = os.path.join(src, "data", "lexicons")
         if is_lexicon_root(dev):
             return PathChoice(dev, "workspace_lexicons"), mutations
+    if root:
+        data_src = _data_src(root)
+        if data_src:
+            sibling = os.path.join(data_src, "lexicons")
+            if is_lexicon_root(sibling):
+                return PathChoice(sibling, "sibling_auritype_data_lexicons"), mutations
     if is_lexicon_root(SYSTEM_LEXICON_ROOT):
         return PathChoice(SYSTEM_LEXICON_ROOT, "system_lexicons"), mutations
     return PathChoice(None, "lexicon_unresolved"), mutations
