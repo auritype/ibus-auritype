@@ -1,3 +1,13 @@
+ibus-auritype (2.0.1-2) unstable; urgency=medium
+
+  * Lexicon discovery unified with the libauri resolver (manifest +
+    segment required, sibling auritype-data candidate); dev-install
+    fails fast with remediation when upstream packages are missing.
+  * Documentation: Fedora prerequisites and single-clone scope notes.
+  * clean/distclean cover panel build cache, fetched fonts, dist output.
+
+ -- Auritype Group <dev@auritype.com>  Fri, 18 Dec 2026 18:15:00 +0800
+
 ibus-auritype (2.0.1-1) unstable; urgency=medium
 
   * P2 replay calibration: beta=0.9, U_max=0.65, policy v3; per-UID service/outbox; replay capture.

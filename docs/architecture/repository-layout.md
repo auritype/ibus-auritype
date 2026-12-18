@@ -22,7 +22,7 @@ traces-to:
 
 ```text
 ibus-auritype/
-├── VERSION                     # 前端包版本单一来源（如 2.0.1-1）
+├── VERSION                     # 前端包版本单一来源（如 2.0.1-2）
 ├── Makefile                    # 前端构建、测试、分包/合包与离线源码包入口
 ├── panel/                      # Rust 候选面板 workspace（Wayland layer/popup + X11 + Cairo/Pango）
 │   └── data/fonts/             # 普惠体 SHA256SUMS + README（.ttf 不入 Git，挂 fonts-v1 Release）

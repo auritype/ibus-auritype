@@ -254,6 +254,9 @@ fi
 %{_datadir}/applications/com.auritype.Setup.desktop
 
 %changelog
+* Fri Dec 18 2026 Auritype Group <dev@auritype.com> - 2.0.1-2
+- Lexicon discovery unified with libauri resolver; dev-install fails fast.
+- Documentation completed (Fedora prerequisites); clean/distclean coverage.
 * Wed Dec 02 2026 AuriType Group <dev@auritype.com> - 2.0.1-1
 - Hub-and-Spoke split: ibus-auritype now consumes libauri and auritype-data
   as independent upstream packages (zero file overlap with libauri-common).

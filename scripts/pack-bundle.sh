@@ -14,8 +14,8 @@
 #     placed in Recommends (not Depends): modern desktops (Ubuntu 24.04+,
 #     Debian 13+) get the settings GUI automatically, while Debian 12,
 #     Ubuntu 22.04, Kylin V10, and UOS V20 still install cleanly with 1 file.
-#   - Upstream packages may carry independent versions (e.g. libauri 2.1.0-1,
-#     auritype-data 2026.12.02-1, ibus-auritype 2.0.1-1); each bundled package's
+#   - Upstream packages may carry independent versions (e.g. libauri 2.1.0-2,
+#     auritype-data 2026.12.18-1, ibus-auritype 2.0.1-2); each bundled package's
 #     exact version is preserved in Provides.
 #
 # Usage:
