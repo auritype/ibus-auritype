@@ -310,16 +310,16 @@ fn encode_symbol_nav(action: SymbolNavAction, w: &mut Writer) {
 fn decode_symbol_pad(r: &mut Reader) -> Result<SymbolPadShow, DecodeError> {
     let session_id = r.u64()?;
     let frame_id = r.u64()?;
-    let active_category = SymbolCategoryId::from_u16(r.u16()?)
-        .ok_or(DecodeError::BadValue("symbol_category"))?;
+    let active_category =
+        SymbolCategoryId::from_u16(r.u16()?).ok_or(DecodeError::BadValue("symbol_category"))?;
     let n_cat = r.u32()? as usize;
     if n_cat > MAX_SYMBOL_CATEGORIES {
         return Err(DecodeError::BadValue("symbol_categories"));
     }
     let mut categories = Vec::with_capacity(n_cat);
     for _ in 0..n_cat {
-        let id = SymbolCategoryId::from_u16(r.u16()?)
-            .ok_or(DecodeError::BadValue("symbol_category"))?;
+        let id =
+            SymbolCategoryId::from_u16(r.u16()?).ok_or(DecodeError::BadValue("symbol_category"))?;
         let label = r.str()?;
         if label.len() > MAX_SYMBOL_CATEGORY_LABEL_BYTES {
             return Err(DecodeError::BadValue("symbol_category_label"));
@@ -528,11 +528,7 @@ fn decode_payload(type_code: u16, r: &mut Reader) -> Result<Msg, DecodeError> {
                             });
                         }
                         if r.has_remaining() {
-                            pre.hint = if r.opt()? {
-                                Some(r.str()?)
-                            } else {
-                                None
-                            };
+                            pre.hint = if r.opt()? { Some(r.str()?) } else { None };
                         }
                     }
                 }
@@ -545,11 +541,7 @@ fn decode_payload(type_code: u16, r: &mut Reader) -> Result<Msg, DecodeError> {
                     if !r.has_remaining() {
                         break;
                     }
-                    *slot = if r.opt()? {
-                        Some(r.str()?)
-                    } else {
-                        None
-                    };
+                    *slot = if r.opt()? { Some(r.str()?) } else { None };
                 }
             }
             Msg::Show(Show {
@@ -648,8 +640,8 @@ fn decode_payload(type_code: u16, r: &mut Reader) -> Result<Msg, DecodeError> {
         0x0109 => {
             let session_id = r.u64()?;
             let frame_id = r.u64()?;
-            let section = SymbolSection::from_u8(r.u8()?)
-                .ok_or(DecodeError::BadValue("symbol_section"))?;
+            let section =
+                SymbolSection::from_u8(r.u8()?).ok_or(DecodeError::BadValue("symbol_section"))?;
             Msg::UserSelectSymbol {
                 session_id,
                 frame_id,

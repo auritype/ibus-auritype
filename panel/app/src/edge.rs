@@ -476,7 +476,12 @@ mod tests {
             fine.sample(t);
         }
         assert!((x_coarse - fine.x).abs() < 1e-6, "{x_coarse} vs {}", fine.x);
-        assert!((coarse.v - fine.v).abs() < 1e-4, "{} vs {}", coarse.v, fine.v);
+        assert!(
+            (coarse.v - fine.v).abs() < 1e-4,
+            "{} vs {}",
+            coarse.v,
+            fine.v
+        );
     }
 
     #[test]

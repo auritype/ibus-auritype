@@ -1133,7 +1133,11 @@ impl App {
         self.shrink = match glass {
             Some(d) if self.animations && d > layout.w + 0.5 => {
                 let now = Instant::now();
-                let mut next = Shrink::begin(d - layout.w, d.max(self.shrink.map(|s| s.span).unwrap_or(d)), now);
+                let mut next = Shrink::begin(
+                    d - layout.w,
+                    d.max(self.shrink.map(|s| s.span).unwrap_or(d)),
+                    now,
+                );
                 if let Some(prev) = self.shrink {
                     next.v = prev.v;
                 }
@@ -1277,7 +1281,13 @@ impl App {
         let enabled = self
             .symbol_layout
             .as_ref()
-            .map(|(l, _)| if dir < 0 { l.prev_enabled } else { l.next_enabled })
+            .map(|(l, _)| {
+                if dir < 0 {
+                    l.prev_enabled
+                } else {
+                    l.next_enabled
+                }
+            })
             .unwrap_or(false);
         if dir == 0 || !enabled {
             return;
@@ -1311,8 +1321,8 @@ impl App {
         let Some(pad) = self.symbol_current.clone() else {
             return;
         };
-        let pulse = self.motion_allowed()
-            && matches!(hit, SymbolHit::Recent(_) | SymbolHit::Grid(_));
+        let pulse =
+            self.motion_allowed() && matches!(hit, SymbolHit::Recent(_) | SymbolHit::Grid(_));
         if let Some((layout, _)) = self.symbol_layout.as_mut() {
             layout.pressed = Some(hit);
             layout.press_t = pulse.then_some(0.0);
@@ -1404,7 +1414,11 @@ impl App {
     }
 
     fn bump_edge(&mut self, dir: i8) {
-        if self.edge.pointer(dir, Instant::now(), self.motion_allowed()) && self.visible {
+        if self
+            .edge
+            .pointer(dir, Instant::now(), self.motion_allowed())
+            && self.visible
+        {
             self.paint();
         }
     }
@@ -1541,11 +1555,17 @@ mod tests {
     #[test]
     fn edge_signal_does_not_restart_content_motion() {
         let a = show(&["江苏", "将"], 0, 0);
-        let nudged = Show { edge: 1, ..a.clone() };
+        let nudged = Show {
+            edge: 1,
+            ..a.clone()
+        };
         assert_eq!(classify(&a, &nudged, Some(PILL)), Class::Still);
         let typed = show(&["江", "将"], 0, 0);
         assert_eq!(classify(&a, &typed, Some(PILL)), Class::Instant);
-        let paged = Show { page: 1, ..a.clone() };
+        let paged = Show {
+            page: 1,
+            ..a.clone()
+        };
         assert_eq!(classify(&a, &paged, Some(PILL)), Class::Page(1.0));
     }
 

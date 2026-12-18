@@ -14,6 +14,7 @@ use auri_panel_proto::{
     decode, encode, Anchor, AnchorQuality, Badge, Candidate, CoordSpace, Msg, Rect, Show,
     SurfaceKind, VERSION,
 };
+use wayland_protocols_wlr::layer_shell::v1::server::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
 use wayland_server::backend::ClientData;
 use wayland_server::protocol::{
     wl_buffer, wl_callback, wl_compositor, wl_keyboard, wl_output, wl_pointer, wl_region, wl_seat,
@@ -23,7 +24,6 @@ use wayland_server::{
     Client, DataInit, Dispatch, Display, DisplayHandle, GlobalDispatch, ListeningSocket, New,
     Resource, WEnum,
 };
-use wayland_protocols_wlr::layer_shell::v1::server::{zwlr_layer_shell_v1, zwlr_layer_surface_v1};
 
 struct Shared {
     stop: AtomicBool,
@@ -385,8 +385,8 @@ impl Dispatch<wl_surface::WlSurface, ()> for State {
                         return false;
                     };
                     let start = data.offset.max(0) as usize;
-                    let bytes = (data.height.max(0) as usize)
-                        .saturating_mul(data.stride.max(0) as usize);
+                    let bytes =
+                        (data.height.max(0) as usize).saturating_mul(data.stride.max(0) as usize);
                     let end = (start + bytes).min(map.len());
                     map[start..end]
                         .chunks(4)
@@ -677,7 +677,11 @@ fn layer_shell_panel_stays_off_the_keyboard() {
     assert_eq!(seen.exclusive, Some(-1));
     assert_eq!(seen.keyboard, Some(0));
     assert!(!seen.asked_keyboard);
-    assert_eq!(seen.acks, vec![1], "a second frame must not ack the same configure");
+    assert_eq!(
+        seen.acks,
+        vec![1],
+        "a second frame must not ack the same configure"
+    );
     assert!(seen.attaches >= 2, "attaches {}", seen.attaches);
     assert!(seen.painted, "shm buffer had no painted pixels");
     let (left, top) = seen.margin.expect("margin");

@@ -166,10 +166,14 @@ impl SymbolSection {
 /// SymbolPad 导航动作。`5` = Close，无附加字段。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SymbolNavAction {
-    SelectCategory { category_id: SymbolCategoryId },
+    SelectCategory {
+        category_id: SymbolCategoryId,
+    },
     PreviousPage,
     NextPage,
-    SelectPage { page: u32 },
+    SelectPage {
+        page: u32,
+    },
     /// 关闭按钮，或 X11 上点在面板外面。
     Close,
 }

@@ -111,7 +111,12 @@ pub struct Spacing {
 
 impl Default for Spacing {
     fn default() -> Self {
-        Self { gap: 4, inset_x: 0, occlude_up: 0, occlude_down: 0 }
+        Self {
+            gap: 4,
+            inset_x: 0,
+            occlude_up: 0,
+            occlude_down: 0,
+        }
     }
 }
 
@@ -220,7 +225,11 @@ pub fn place(
         Vertical::Below => below_y,
         Vertical::Above => above_y,
     };
-    let y = if h >= area.h { area.y } else { want_y.clamp(area.y, area.bottom() - h) };
+    let y = if h >= area.h {
+        area.y
+    } else {
+        want_y.clamp(area.y, area.bottom() - h)
+    };
     if y != want_y {
         clamped = true;
     }
@@ -233,7 +242,12 @@ pub fn place(
     }
     x = x.max(area.x);
 
-    Some(Placement { rect: Rect::new(x, y, w, h), monitor: mi, vertical, clamped })
+    Some(Placement {
+        rect: Rect::new(x, y, w, h),
+        monitor: mi,
+        vertical,
+        clamped,
+    })
 }
 
 impl Spacing {

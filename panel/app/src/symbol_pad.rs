@@ -162,8 +162,7 @@ pub fn build_symbol_pad(
         };
         cat_col_w = cat_col_w.max(tw + pad_x);
     }
-    let mut side_w =
-        cat_col_w * cat_cols as f64 + cat_gap * (cat_cols.saturating_sub(1) as f64);
+    let mut side_w = cat_col_w * cat_cols as f64 + cat_gap * (cat_cols.saturating_sub(1) as f64);
     {
         let (tw, _) = measure(ctx, fonts, &emoji_family, RECENT_LABEL, small_px, false);
         side_w = side_w.max(tw + fonts.size_px);
@@ -227,7 +226,15 @@ pub fn build_symbol_pad(
         };
         recent.push((
             bounds,
-            place_fitted(ctx, fonts, &emoji_family, surface, bounds, base_px, recent_emoji),
+            place_fitted(
+                ctx,
+                fonts,
+                &emoji_family,
+                surface,
+                bounds,
+                base_px,
+                recent_emoji,
+            ),
         ));
         x += slot + gap;
     }
@@ -381,7 +388,15 @@ pub fn build_symbol_pad(
         let use_emoji = grid_emoji_mode && is_emoji_glyph(surface);
         grid.push((
             bounds,
-            place_fitted(ctx, fonts, &emoji_family, surface, bounds, glyph_px, use_emoji),
+            place_fitted(
+                ctx,
+                fonts,
+                &emoji_family,
+                surface,
+                bounds,
+                glyph_px,
+                use_emoji,
+            ),
         ));
     }
     let grid_area = Box2 {
@@ -647,11 +662,7 @@ mod tests {
     use super::*;
     use crate::layout::LayoutEngine;
 
-    fn sample(
-        active: SymbolCategoryId,
-        recent: Vec<String>,
-        page: Vec<String>,
-    ) -> SymbolPadShow {
+    fn sample(active: SymbolCategoryId, recent: Vec<String>, page: Vec<String>) -> SymbolPadShow {
         let tabs = [
             (SymbolCategoryId::Emoji, "表情"),
             (SymbolCategoryId::Kaomoji, "颜文字"),
@@ -705,9 +716,15 @@ mod tests {
         let c0 = layout.categories[0].0;
         let c1 = layout.categories[1].0;
         let c2 = layout.categories[2].0;
-        assert!(recent.y < grid.y, "recent block sits above the default grid");
+        assert!(
+            recent.y < grid.y,
+            "recent block sits above the default grid"
+        );
         assert_eq!(recent.x, grid.x, "recent block lines up with the grid");
-        assert!(c0.x < grid.x && c1.x + c1.w < grid.x, "category rail stays left of grid");
+        assert!(
+            c0.x < grid.x && c1.x + c1.w < grid.x,
+            "category rail stays left of grid"
+        );
         assert_eq!(c0.y, c1.y, "first two categories share row 0 in 2-col rail");
         assert!(c1.x > c0.x, "second category sits in right rail column");
         assert!(c2.y > c0.y, "third category starts row 1");
@@ -757,7 +774,11 @@ mod tests {
         let engine = LayoutEngine::new();
         let fonts = Fonts::from_style(&Style::default(), 1.0);
         let used = build_symbol_pad(
-            &sample(SymbolCategoryId::Emoji, vec!["😀".into()], vec!["😀".into()]),
+            &sample(
+                SymbolCategoryId::Emoji,
+                vec!["😀".into()],
+                vec!["😀".into()],
+            ),
             &fonts,
             engine.context(),
         );
@@ -793,7 +814,10 @@ mod tests {
             .iter()
             .map(|(b, _)| *b)
             .find(|b| (b.y - first.y).abs() > 1.0);
-        assert!(wrapped.is_some(), "overflow spills to the second recent row");
+        assert!(
+            wrapped.is_some(),
+            "overflow spills to the second recent row"
+        );
         let second = wrapped.unwrap();
         assert!((second.y - (first.y + first.h)).abs() < fonts.size_px);
         assert!(layout.divider.2 > second.y + second.h);
@@ -830,7 +854,11 @@ mod tests {
         let fonts = Fonts::from_style(&Style::default(), 1.0);
         let recent = vec!["😀".to_string()];
         let emoji = build_symbol_pad(
-            &sample(SymbolCategoryId::Emoji, recent.clone(), vec!["😀".into(); 40]),
+            &sample(
+                SymbolCategoryId::Emoji,
+                recent.clone(),
+                vec!["😀".into(); 40],
+            ),
             &fonts,
             engine.context(),
         );
@@ -890,7 +918,10 @@ mod tests {
         );
         let grid = layout.grid[0].0;
         assert!(chip.y + chip.h <= grid.y && grid.y - (chip.y + chip.h) < 12.0);
-        assert!(chip.y > layout.divider.2, "chips sit with the grid they control");
+        assert!(
+            chip.y > layout.divider.2,
+            "chips sit with the grid they control"
+        );
 
         // Text sub-tabs (empty icon → display label text).
         let mut math = sample(SymbolCategoryId::Math, vec![], vec!["±".into()]);

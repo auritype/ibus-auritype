@@ -12,9 +12,9 @@
 mod log;
 mod app;
 mod bundled_font;
-mod edge;
 mod desktop;
 mod display;
+mod edge;
 mod ipc;
 mod layout;
 mod mutter;
@@ -144,8 +144,8 @@ fn demo_show() -> Show {
             text: "wo'ai'beijing'daxue".into(),
             cursor: 19,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         }),
         aux_badge: Badge::Cloud,
         edge: 0,
@@ -318,7 +318,9 @@ fn run() -> i32 {
             if timer.is_some() {
                 return;
             }
-            let wait = wait.unwrap_or(Duration::from_millis(1)).max(Duration::from_millis(1));
+            let wait = wait
+                .unwrap_or(Duration::from_millis(1))
+                .max(Duration::from_millis(1));
             let app = app.clone();
             let holder_inner = holder.clone();
             let animate = animate.clone();

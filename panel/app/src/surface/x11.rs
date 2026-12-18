@@ -833,11 +833,7 @@ impl Surface for X11Surface {
             } else {
                 crate::warn!("x11: pointer grab failed; SymbolPad outside-click dismiss is off");
             }
-        } else if self
-            .conn
-            .ungrab_pointer(x11rb::CURRENT_TIME)
-            .is_ok()
-        {
+        } else if self.conn.ungrab_pointer(x11rb::CURRENT_TIME).is_ok() {
             self.outside_grab = false;
         }
         let _ = self.conn.flush();
@@ -877,7 +873,8 @@ impl Surface for X11Surface {
                 }
             };
             match ev {
-                Event::ButtonPress(e) if e.event == self.win || self.outside_grab => match e.detail {
+                Event::ButtonPress(e) if e.event == self.win || self.outside_grab => match e.detail
+                {
                     1 => {
                         let x = i32::from(e.event_x);
                         let y = i32::from(e.event_y);

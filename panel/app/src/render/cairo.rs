@@ -5,8 +5,7 @@ use cairo::LinearGradient;
 
 use super::{Frame, RenderError, Renderer};
 use crate::layout::{
-    ghost_well_band, separator_spans, underline_span_bytes, Box2,
-    Hit, PanelLayout, Text,
+    ghost_well_band, separator_spans, underline_span_bytes, Box2, Hit, PanelLayout, Text,
 };
 use crate::theme::{Margins, Rgba, Shadow, Theme};
 
@@ -83,12 +82,7 @@ fn paint_composition(
                 cr.fill().map_err(err)?;
             }
         }
-        colorize_preedit(
-            &p.layout,
-            theme,
-            &l.preedit_colored,
-            &l.preedit_spans,
-        );
+        colorize_preedit(&p.layout, theme, &l.preedit_colored, &l.preedit_spans);
         // 组合区是视线焦点，拼音与候选词同用正文色。分隔符在 colorize 里单独减淡。
         show(cr, p, theme.text);
         // Bridge 已物化 hint：原样次级色绘制，不解析质量枚举（WI-P2-1b）。
@@ -175,11 +169,7 @@ fn paint_ghost(
             show(cr, label, theme.index);
         }
         if let Some(text) = &slot.text {
-            let color = if hovered {
-                theme.text
-            } else {
-                theme.secondary
-            };
+            let color = if hovered { theme.text } else { theme.secondary };
             show(cr, text, color);
         }
     }
@@ -338,12 +328,7 @@ fn show(cr: &cairo::Context, t: &Text, c: Rgba) {
     pangocairo::functions::show_layout(cr, &t.layout);
 }
 
-fn show_clipped(
-    cr: &cairo::Context,
-    t: &Text,
-    bounds: Box2,
-    c: Rgba,
-) -> Result<(), RenderError> {
+fn show_clipped(cr: &cairo::Context, t: &Text, bounds: Box2, c: Rgba) -> Result<(), RenderError> {
     cr.save().map_err(err)?;
     cr.rectangle(bounds.x, bounds.y, bounds.w, bounds.h);
     cr.clip();
@@ -1094,7 +1079,11 @@ fn paint_cell_well(
         cr.fill().map_err(err)?;
         return Ok(());
     }
-    let border = if hovered { theme.hover_border } else { theme.border };
+    let border = if hovered {
+        theme.hover_border
+    } else {
+        theme.border
+    };
     let border = Rgba {
         a: border.a * if hovered { 1.0 } else { 0.45 },
         ..border
@@ -1271,7 +1260,13 @@ pub fn draw_symbol_pad(
         )?;
         cr.translate(content.x, content.y);
         let radius = metrics.hl_radius;
-        let on = |inverted: bool| if inverted { theme.highlight_text } else { theme.text };
+        let on = |inverted: bool| {
+            if inverted {
+                theme.highlight_text
+            } else {
+                theme.text
+            }
+        };
 
         if let Some(t) = &l.recent_label {
             show(&cr, t, theme.label);
@@ -1545,8 +1540,8 @@ mod tests {
                 text: "jiang".into(),
                 cursor: 5,
                 dim_from: None,
-            spans: vec![],
-            hint: None,
+                spans: vec![],
+                hint: None,
             }),
             aux_badge: Badge::Neural,
             edge: 0,
@@ -1676,8 +1671,8 @@ mod tests {
                 text: "fu'nan".into(),
                 cursor: 6,
                 dim_from: None,
-            spans: vec![],
-            hint: None,
+                spans: vec![],
+                hint: None,
             }),
             aux_badge: Badge::Neural,
             edge: 0,
@@ -1747,8 +1742,8 @@ mod tests {
                         text: "jiang su sheng".into(),
                         cursor: 14,
                         dim_from: None,
-                    spans: vec![],
-                    hint: None,
+                        spans: vec![],
+                        hint: None,
                     }),
                     aux: None,
                     ..base.clone()
@@ -1851,8 +1846,8 @@ mod tests {
             text: "ni".into(),
             cursor: 2,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         show.aux = None;
         let fonts = Fonts::from_style(&Style::default(), 1.0);

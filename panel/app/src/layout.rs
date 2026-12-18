@@ -365,11 +365,7 @@ impl PanelLayout {
             return Some(Hit::Candidate(i));
         }
         if let Some(ghost) = &self.ghost {
-            if let Some(i) = ghost
-                .slots
-                .iter()
-                .position(|s| s.filled && hits(&s.bounds))
-            {
+            if let Some(i) = ghost.slots.iter().position(|s| s.filled && hits(&s.bounds)) {
                 return Some(Hit::Suggestion(i));
             }
         }
@@ -1333,8 +1329,8 @@ impl LayoutEngine {
             composition,
             _preferences_in_preedit,
         ) = self.place_preedit(show, fonts, &m, width, m.pad_y, rail_h);
-        let ghost = has_ghost_row
-            .then(|| self.place_ghost(show, fonts, &m, width, ghost_top, rail_h));
+        let ghost =
+            has_ghost_row.then(|| self.place_ghost(show, fonts, &m, width, ghost_top, rail_h));
         let preferences_button = None;
 
         let highlight = usize::try_from(show.highlight)
@@ -1551,8 +1547,8 @@ mod tests {
             text: "nihao".into(),
             cursor: 2,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let l = e.build(&s, &fonts(16.0), (4000.0, 400.0));
         let (cx, _, ch) = l.preedit_cursor.unwrap();
@@ -1568,10 +1564,7 @@ mod tests {
             .contains(PREEDIT_CARET));
         assert!(l.items[0].bounds.y > l.preedit.as_ref().unwrap().y);
         assert!(l.preedit_syllable.is_some(), "整段拼音都属于当前候选");
-        assert!(
-            l.preferences_button.is_none(),
-            "建议区不再放设置按钮"
-        );
+        assert!(l.preferences_button.is_none(), "建议区不再放设置按钮");
     }
 
     #[test]
@@ -1606,8 +1599,8 @@ mod tests {
             text: "nihao".into(),
             cursor: 2,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         s.page = 1;
         s.page_count = 3;
@@ -1642,8 +1635,8 @@ mod tests {
             text: "ni".into(),
             cursor: 2,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         only.aux = None;
         let mut only_layout = e.build(&only, &fonts(16.0), (4000.0, 400.0));
@@ -1678,16 +1671,16 @@ mod tests {
             text: "n".into(),
             cursor: 1,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let mut long = show(3);
         long.preedit = Some(Preedit {
             text: "zhonghuarenmingongheguo".into(),
             cursor: 4,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let bare = e.build(&show(3), &f, (4000.0, 400.0));
         let a = e.build(&short, &f, (4000.0, 400.0));
@@ -1921,13 +1914,7 @@ mod tests {
         let mut s = show(2);
         s.candidates[0].reading = "yǒu".into();
         s.aux = Some("您好".into());
-        s.suggestions = [
-            Some("您好".into()),
-            None,
-            Some("你好呀".into()),
-            None,
-            None,
-        ];
+        s.suggestions = [Some("您好".into()), None, Some("你好呀".into()), None, None];
         s.aux_badge = Badge::Cloud;
         let l = e.build(&s, &fonts(16.0), (4000.0, 400.0));
         let drawn: String = l
@@ -1975,7 +1962,10 @@ mod tests {
         assert!(!row.slots[1].filled);
         let filled = &row.slots[2];
         assert_eq!(
-            l.hit(filled.bounds.x + filled.bounds.w * 0.5, filled.bounds.y + 1.0),
+            l.hit(
+                filled.bounds.x + filled.bounds.w * 0.5,
+                filled.bounds.y + 1.0
+            ),
             Some(Hit::Suggestion(2))
         );
     }
@@ -2005,8 +1995,8 @@ mod tests {
             text: "nihao".into(),
             cursor: 5,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let mut bare = show(3);
         bare.aux = None;
@@ -2088,8 +2078,8 @@ mod tests {
             text: "wo'ai'beijing'daxue".into(),
             cursor: 19,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         s.aux = Some("，这里一直是我向往的地方。".into());
         s.aux_badge = Badge::Cloud;
@@ -2196,8 +2186,8 @@ mod tests {
             text: "nihao".into(),
             cursor: 5,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let mut bare = show(3);
         bare.aux = None;
@@ -2233,8 +2223,8 @@ mod tests {
             text: "wo'ai'beijing'daxue".into(),
             cursor: 19,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         s.aux = Some("，这里一直是我向往的地方，而且还有很长的后续。".into());
         let l = e.build(&s, &fonts(16.0), (240.0, 400.0));
@@ -2245,9 +2235,9 @@ mod tests {
         assert_eq!(row.slots.len(), 5, "窄宽仍保留五槽索引位");
         assert!(
             row.slots.iter().all(|s| {
-                s.label.as_ref().is_none_or(|t| {
-                    matches!(t.layout.text().as_str(), "6" | "7" | "8" | "9" | "0")
-                })
+                s.label
+                    .as_ref()
+                    .is_none_or(|t| matches!(t.layout.text().as_str(), "6" | "7" | "8" | "9" | "0"))
             }),
             "窄宽不出现 Tab；空槽无号"
         );
@@ -2290,8 +2280,8 @@ mod tests {
             cursor: text.chars().count() as u32,
             text,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let l = e.build(&s, &fonts(16.0), (300.0, 400.0));
         let p = l.preedit.as_ref().unwrap();
@@ -2314,8 +2304,8 @@ mod tests {
             text: "nihao".into(),
             cursor: 2,
             dim_from: None,
-        spans: vec![],
-        hint: None,
+            spans: vec![],
+            hint: None,
         });
         let l = e.build(&s, &fonts(16.0), (4000.0, 400.0));
         let pre = l.preedit.as_ref().unwrap();
