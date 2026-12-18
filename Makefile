@@ -11,10 +11,12 @@ ROOT     := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 DIST     := $(ROOT)/dist
 PKG_DIR  := $(DIST)/packages
 PROFILE  ?= release
+# bundle upstream source: remote (pinned Releases, CI default) | local (sibling dist/)
+UPSTREAM ?= remote
 
 .DEFAULT_GOAL := help
 
-.PHONY: help clean distclean fetch-fonts test check-version \
+.PHONY: help clean distclean fetch fetch-fonts test check-version \
         deb debs bundle-deb verify-debs rpm rpms bundle-rpm verify-rpms \
         vendored-tarball dev-install
 
@@ -23,6 +25,7 @@ help:
 	@echo ""
 	@echo "Frontend targets:"
 	@echo "  fetch-fonts      Download Alibaba PuHuiTi 3.0 fonts (supports AURI_FONT_MIRROR)"
+	@echo "  fetch            Download fonts + panel Cargo crates (shared cache, mirror-aware)"
 	@echo "  test             Run panel Rust tests + bridge Python tests"
 	@echo "  check-version    Check VERSION <-> packaging/debian/changelog <-> IBus XML"
 	@echo "  dev-install      Build panel & install frontend to system paths (do not sudo)"
@@ -31,10 +34,11 @@ help:
 	@echo ""
 	@echo "Packaging targets:"
 	@echo "  deb              Build split ibus-auritype + ibus-auritype-setup .debs"
-	@echo "  bundle-deb       Build split .debs + fetch upstream .debs + pack auritype_*.deb"
+	@echo "  bundle-deb       Build split .debs + stage upstream packages + pack auritype_*.deb"
+	@echo "                   (UPSTREAM=remote|local; default remote = pinned Releases, local = sibling dist/)"
 	@echo "  verify-debs      Verify split/bundle .debs (Wayland/Xinchuang/DFSG/overlap gates)"
 	@echo "  rpm              Build split ibus-auritype + ibus-auritype-setup .rpms"
-	@echo "  bundle-rpm       Build split .rpms + pack auritype-*.rpm"
+	@echo "  bundle-rpm       Build split .rpms + stage upstream packages + pack auritype-*.rpm"
 	@echo "  verify-rpms      Verify .rpm packages"
 	@echo "  vendored-tarball Build offline air-gapped ibus-auritype-X.Y.Z-vendored.tar.xz"
 
@@ -49,6 +53,11 @@ distclean: clean
 
 fetch-fonts:
 	bash "$(ROOT)/scripts/fetch-fonts.sh"
+
+# One-shot asset fetch: panel fonts (shared cache) + all panel Cargo crates.
+# (Bridge Python dev deps: make -C bridge init)
+fetch: fetch-fonts
+	cargo fetch --locked --manifest-path "$(ROOT)/panel/Cargo.toml"
 
 test:
 	bash "$(ROOT)/scripts/test-all.sh"
@@ -65,7 +74,7 @@ debs:
 	bash "$(ROOT)/scripts/build-debs.sh" --profile="$(PROFILE)" "$(DIST)"
 
 bundle-deb:
-	bash "$(ROOT)/scripts/build-debs.sh" --profile="$(PROFILE)" --bundle "$(DIST)"
+	bash "$(ROOT)/scripts/build-debs.sh" --profile="$(PROFILE)" --upstream="$(UPSTREAM)" --bundle "$(DIST)"
 
 verify-debs:
 	bash "$(ROOT)/scripts/verify-debs.sh" "$(PKG_DIR)"
@@ -76,7 +85,7 @@ rpms:
 	bash "$(ROOT)/scripts/build-rpms.sh" --profile="$(PROFILE)" "$(DIST)"
 
 bundle-rpm:
-	bash "$(ROOT)/scripts/build-rpms.sh" --profile="$(PROFILE)" --bundle "$(DIST)"
+	bash "$(ROOT)/scripts/build-rpms.sh" --profile="$(PROFILE)" --upstream="$(UPSTREAM)" --bundle "$(DIST)"
 
 verify-rpms:
 	bash "$(ROOT)/scripts/verify-rpms.sh" "$(DIST)/rpms"

@@ -26,9 +26,9 @@ Makefile
              ↓
 Debian Packaging
     ├── 系统级依赖装配 (python3-gi, gir1.2-ibus-1.0, python3-gi-cairo)
-    ├── 文件系统布局 (/usr/share/ibus-auritype, libauri.so)
-    ├── IBus 描述文件 (/usr/share/ibus/component/auritype.xml)
-    └── 启动器脚本 (/usr/libexec/ibus-engine-auritype)
+    ├── 文件系统布局 (/usr/share/auritype/python/auri；libauri.so 由 libauri1 提供)
+    ├── IBus 描述文件 (/usr/share/ibus/component/com.auritype.ibus.xml)
+    └── 启动器脚本 (/usr/libexec/ibus-auritype)
 ```
 
 ---
@@ -101,7 +101,7 @@ TEST_ENV := IBUS_ADDRESS=none XMODIFIERS=@im=none
 
 ## 打包与运行时机制 (Debian)
 
-在最终构建 `.deb` 安装包时，遵循的部署结构看 `docs/build.md`
+在最终构建 `.deb` 安装包时，遵循的部署结构看仓库根目录的 [`docs/build.md`](../docs/build.md)；IBus 桥接的架构边界见 [`docs/architecture/bridge.md`](../docs/architecture/bridge.md)，候选面板协议见 [`docs/specs/protocols/panel-protocol.md`](../docs/specs/protocols/panel-protocol.md)。跨平台引擎契约（C-ABI、emoji/symbol 目录格式）的权威源在 [`auritype/libauri`](https://github.com/auritype/libauri/tree/main/docs/specs)。
 
 
 

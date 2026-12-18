@@ -7,12 +7,21 @@
 # Lexicon & 4M model packages are built from
 # https://github.com/auritype/auritype-data.
 #
+# The build runs in an isolated staging copy (like libauri's builder), so
+# packaging/debian/ in the checkout stays free of debhelper/cargo residue.
+#
 # Usage:
 #   bash scripts/build-debs.sh [options] [artifact_root]
 #
 # Options:
-#   --bundle             Also assemble single-file offline/beta bundle auritype_*.deb
-#                        (fetches pinned upstream .debs if not already in <artifact_root>/packages)
+#   --bundle             Also assemble single-file offline/beta bundle auritype_*.deb.
+#                        Upstream packages come from the pinned Releases/mirrors
+#                        by default; --upstream=local copies already-built
+#                        packages from sibling checkouts (../libauri/dist,
+#                        ../auritype-data/dist) instead.
+#   --upstream=remote|local
+#                        Upstream source for --bundle (default: remote, or
+#                        $AURI_UPSTREAM_SOURCE)
 #   --fetch-fonts        Run scripts/fetch-fonts.sh before building if fonts are missing
 #   --profile=dev|release
 #                        release (default): keep cargo debuginfo for -dbgsym
@@ -29,12 +38,21 @@ DO_SIGN=0
 DO_BUNDLE=0
 DO_FETCH_FONTS=0
 PROFILE="release"
+UPSTREAM_MODE="${AURI_UPSTREAM_SOURCE:-remote}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --wipe-dist) DO_WIPE_DIST=1; shift ;;
     --sign) DO_SIGN=1; shift ;;
     --bundle|--full) DO_BUNDLE=1; shift ;;
+    --upstream=*) UPSTREAM_MODE="${1#--upstream=}"; shift ;;
+    --upstream)
+      shift
+      UPSTREAM_MODE="${1:-}"
+      [ -n "${UPSTREAM_MODE}" ] || { echo "ERROR: --upstream requires remote|local" >&2; exit 2; }
+      shift
+      ;;
+    --local-upstream) UPSTREAM_MODE="local"; shift ;;
     --fetch-fonts) DO_FETCH_FONTS=1; shift ;;
     --profile=*) PROFILE="${1#--profile=}"; shift ;;
     --profile)
@@ -44,7 +62,7 @@ while [ $# -gt 0 ]; do
       shift
       ;;
     -h|--help)
-      sed -n '2,23p' "$0"
+      sed -n '2,33p' "$0"
       exit 0
       ;;
     -*)
@@ -63,6 +81,10 @@ PKG_DIR="${ART_ROOT}/packages"
 case "${PROFILE}" in
   dev|release) ;;
   *) echo "ERROR: --profile must be dev|release, got: ${PROFILE}" >&2; exit 2 ;;
+esac
+case "${UPSTREAM_MODE}" in
+  remote|local) ;;
+  *) echo "ERROR: --upstream must be remote|local, got: ${UPSTREAM_MODE}" >&2; exit 2 ;;
 esac
 
 apply_profile() {
@@ -89,7 +111,7 @@ apply_profile
 
 echo "== [pre] Version gate (VERSION <-> changelog <-> component XML) =="
 bash "${ROOT}/scripts/check-version.sh"
-echo "== [pre] profile=${PROFILE} bundle=${DO_BUNDLE} DEB_BUILD_OPTIONS=${DEB_BUILD_OPTIONS:-<empty>} =="
+echo "== [pre] profile=${PROFILE} bundle=${DO_BUNDLE} upstream=${UPSTREAM_MODE} DEB_BUILD_OPTIONS=${DEB_BUILD_OPTIONS:-<empty>} =="
 
 # Ensure candidate fonts are staged (downloaded from fonts-v1 or local mirror).
 FONTS_MISSING=0
@@ -129,12 +151,48 @@ else
   DPKG_COMMON=(-us -uc)
 fi
 
+mkdir -p "${PKG_DIR}"
+
+# --- Isolated staging copy -------------------------------------------------
+# packaging/debian/rules expects the source root to be packaging/ (it builds
+# ../panel and installs ../bridge), so stage the whole checkout, then build
+# in <stage>/packaging. Artifacts land in <stage>/, never in the checkout.
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/ibus-auritype-deb-XXXXXX")"
+trap 'rm -rf "${STAGE}"' EXIT
+SRC="${STAGE}/src"
+mkdir -p "${SRC}"
+tar -C "${ROOT}" \
+  --exclude='./.git' \
+  --exclude='./dist' \
+  --exclude='./panel/target' \
+  --exclude='./bridge/.venv' \
+  --exclude='./bridge/.pytest_cache' \
+  --exclude='./bridge/.mypy_cache' \
+  --exclude='./bridge/.ruff_cache' \
+  --exclude='__pycache__' \
+  --exclude='./packaging/debian/.debhelper' \
+  --exclude='./packaging/debian/.panel-target' \
+  --exclude='./packaging/debian/.cargo-home' \
+  --exclude='./packaging/debian/.cargo-target' \
+  --exclude='./packaging/debian/files' \
+  --exclude='./packaging/debian/ibus-auritype' \
+  --exclude='./packaging/debian/ibus-auritype-setup' \
+  --exclude='./packaging/debian/tmp' \
+  --exclude='./packaging/debian/*.substvars' \
+  --exclude='./packaging/debian/*.debhelper' \
+  --exclude='./packaging/debian/*.debhelper.log' \
+  --exclude='./packaging/debian/debhelper-build-stamp' \
+  --exclude='./packaging/rpm/.rpmbuild' \
+  --exclude='./packaging/rpm/.docker-cache' \
+  -cf - . | tar -C "${SRC}" -xf -
+chmod +x "${SRC}/packaging/debian/rules"
+
 # Official Debian/sbuild/OBS builders satisfy Build-Depends (including cargo/rustc)
 # via apt and never need -d. On developer/CI hosts using rustup instead of apt's
 # cargo/rustc packages, verify all non-Rust Build-Depends are present before
 # allowing dpkg-buildpackage -d.
 if command -v dpkg-checkbuilddeps >/dev/null 2>&1; then
-  unmet="$(cd "${ROOT}/packaging" && dpkg-checkbuilddeps 2>&1 || true)"
+  unmet="$(cd "${SRC}/packaging" && dpkg-checkbuilddeps 2>&1 || true)"
   if [ -n "${unmet}" ]; then
     non_rust="$(printf '%s\n' "${unmet}" \
       | sed -E 's/.*Unmet build dependencies: *//' \
@@ -146,22 +204,6 @@ if command -v dpkg-checkbuilddeps >/dev/null 2>&1; then
     fi
   fi
 fi
-
-mkdir -p "${PKG_DIR}"
-
-collect_packages() {
-  local f
-  shopt -s nullglob
-  for f in \
-    "${ROOT}"/*.deb "${ROOT}"/*.ddeb \
-    "${ROOT}"/*.changes "${ROOT}"/*.buildinfo \
-    "${ROOT}"/packaging/*.deb "${ROOT}"/packaging/*.ddeb \
-    "${ROOT}"/packaging/*.changes "${ROOT}"/packaging/*.buildinfo
-  do
-    mv -f "$f" "${PKG_DIR}/"
-  done
-  shopt -u nullglob
-}
 
 assert_repo_root_clean() {
   local leftover
@@ -175,14 +217,18 @@ assert_repo_root_clean() {
   fi
 }
 
-echo "== [1/3] dpkg-buildpackage -b (cwd=packaging/) =="
+echo "== [1/3] dpkg-buildpackage -b (staged copy) =="
 (
-  cd "${ROOT}/packaging"
+  cd "${SRC}/packaging"
   dpkg-buildpackage -b "${DPKG_COMMON[@]}"
 )
 
 echo "== [2/3] Collecting .deb artifacts -> ${PKG_DIR}/ =="
-collect_packages
+shopt -s nullglob
+for f in "${SRC}"/*.deb "${SRC}"/*.ddeb "${SRC}"/*.changes "${SRC}"/*.buildinfo; do
+  mv -f "$f" "${PKG_DIR}/"
+done
+shopt -u nullglob
 assert_repo_root_clean
 
 {
@@ -194,14 +240,15 @@ assert_repo_root_clean
   echo "cargo=$(cargo --version 2>/dev/null || echo missing)"
   echo "profile=${PROFILE}"
   echo "bundle=${DO_BUNDLE}"
+  echo "upstream=${UPSTREAM_MODE}"
   echo "deb_build_options=${DEB_BUILD_OPTIONS:-}"
   echo "signed=${DO_SIGN}"
   echo "package_version=$(tr -d '[:space:]' < "${ROOT}/VERSION")"
 } > "${PKG_DIR}/build-env.txt"
 
 if [ "${DO_BUNDLE}" -eq 1 ]; then
-  echo "== [3/3] Fetching pinned upstream packages & assembling auritype bundle =="
-  bash "${ROOT}/scripts/fetch-upstream-pkgs.sh" --format=deb "${PKG_DIR}"
+  echo "== [3/3] Staging upstream packages (upstream=${UPSTREAM_MODE}) & assembling auritype bundle =="
+  bash "${ROOT}/scripts/fetch-upstream-pkgs.sh" --format=deb --upstream="${UPSTREAM_MODE}" "${PKG_DIR}"
   bash "${ROOT}/scripts/pack-bundle.sh" "${PKG_DIR}"
 else
   echo "== [3/3] Split build complete (use --bundle or make bundle-deb for offline single-file bundle) =="

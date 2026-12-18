@@ -256,18 +256,14 @@ def _workspace_root_from_auri(auri_dir: str) -> str | None:
     python_root = os.path.dirname(auri_dir)
     if os.path.abspath(python_root) == os.path.abspath(INSTALLED_PYTHON_ROOT):
         return None
-    # …/bridge/src/auri → parents[3] = repo（兼容旧检出 ibus/、platforms/linux-ibus/）
+    # …/bridge/src/auri → parents[3] = repo
     p = Path(auri_dir)
     try:
-        if p.parents[1].name == "src" and p.parents[2].name in (
-            "bridge",
-            "ibus",
-            "linux-ibus",
-        ):
+        if p.parents[1].name == "src" and p.parents[2].name == "bridge":
             return str(p.parents[3])
     except IndexError:
         return None
-    # fallback: walk up looking for a libauri tree (deps/libauri or runtime)
+    # fallback: walk up looking for a sibling libauri checkout
     for parent in p.parents:
         if _libauri_src(str(parent)) is not None:
             return str(parent)
@@ -275,11 +271,11 @@ def _workspace_root_from_auri(auri_dir: str) -> str | None:
 
 
 def _libauri_src(root: str) -> str | None:
-    """LIBAURI_SRC, else sibling ../libauri, else legacy deps/libauri or runtime."""
+    """LIBAURI_SRC, else sibling ../libauri."""
     override = os.environ.get("LIBAURI_SRC", "").strip()
     if override and os.path.isfile(os.path.join(override, "Cargo.toml")):
         return override
-    for rel in ("../libauri", "deps/libauri", "runtime"):
+    for rel in ("../libauri",):
         candidate = os.path.normpath(os.path.join(root, rel))
         if os.path.isfile(os.path.join(candidate, "Cargo.toml")):
             return candidate
@@ -324,9 +320,20 @@ def libauri_candidates(
         arch = platform.machine()
         src = _libauri_src(root) if root else None
         if src:
+            # libauri's Makefile writes to target/<multiarch>/release so a
+            # packaged build and a side-by-side `make build` do not share
+            # one cargo dir. Fedora has no MULTIARCH; the Makefile then uses
+            # <machine>-linux-gnu.
+            triple = sysconfig.get_config_var("MULTIARCH") or f"{arch}-linux-gnu"
             for profile in ("debug", "release"):
                 rel = os.path.join(src, "target", profile, LIB_NAME)
                 choices.append(PathChoice(rel, f"workspace/{profile}"))
+                choices.append(
+                    PathChoice(
+                        os.path.join(src, "target", triple, profile, LIB_NAME),
+                        f"workspace/{triple}/{profile}",
+                    )
+                )
                 choices.append(
                     PathChoice(
                         os.path.join(src, "target", profile, arch, LIB_NAME),
@@ -501,7 +508,7 @@ def persisted_artifact_env_dropins(
 ) -> tuple[str, ...]:
     """User unit / environment.d files that bake in non-default artifact overrides.
 
-    Daily path is ``make -C runtime reload`` (or a one-shot shell export). Long-lived
+    Daily path is ``make -C ../libauri reload`` (or a one-shot shell export). Long-lived
     ``AURI_CABI_LIB=…/target/…/libauri.so`` drop-ins keep a stale cargo ``.so`` after
     deb/lexicon upgrades. Pointing at the system panel/lexicon path is ignored.
     """
@@ -664,7 +671,7 @@ def log_runtime_bootstrap(
         if "persisted_artifact_env_dropin" in snap.anomalies:
             hint = (
                 "remove systemd/environment.d drop-ins that set AURI_CABI_LIB "
-                "(use `make -C runtime reload` instead); " + hint
+                "(use `make -C ../libauri reload` instead); " + hint
             )
         lg.warning(
             "auri.runtime: anomalies=%s — %s",
@@ -704,7 +711,7 @@ def format_runtime_report(snap: ResolvedRuntime | None = None, *, full: bool = T
             lines.append(f"    - {item}")
         if "persisted_artifact_env_dropin" in snap.anomalies:
             lines.append(
-                "  persisted artifact env (forbidden; use `make -C runtime reload`):"
+                "  persisted artifact env (forbidden; use `make -C ../libauri reload`):"
             )
             for hit in persisted_artifact_env_dropins():
                 lines.append(f"    - {hit}")

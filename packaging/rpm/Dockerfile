@@ -2,7 +2,7 @@
 # Default target: Fedora 41; override via --build-arg BASE_IMAGE=rockylinux:9
 # or --build-arg BASE_IMAGE=openeuler/openeuler:22.03-lts-sp4.
 
-ARG BASE_IMAGE=fedora:41
+ARG BASE_IMAGE=fedora:42
 FROM ${BASE_IMAGE}
 
 ARG RUST_TOOLCHAIN=stable

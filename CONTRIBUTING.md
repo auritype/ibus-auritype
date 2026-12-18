@@ -34,30 +34,34 @@ git clone git@github.com:auritype/ibus-auritype.git
 
 ### 2. 首次初始化本机运行环境（只需做一次）
 
-1. **安装系统级编译与运行依赖**（Debian / Ubuntu / 麒麟 / 统信）：
+1. **安装系统级编译与运行依赖**。开发安装不依赖 `dpkg` 或 `rpm`，两边只是编译器包名不同。
+   Debian / Ubuntu / 麒麟 / 统信：
    ```bash
    sudo apt update
-   sudo apt install -y build-essential debhelper dpkg-dev pkg-config \
+   sudo apt install -y build-essential pkg-config \
      libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
      python3 python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest ibus
    ```
-   > Rust >= 1.85（MSRV），系统 `rustc` 或 `rustup` 均可。不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。
-
-2. **安装静态词库与可选 4M 模型**（来自 `auritype/auritype-data` Releases）：
+   Fedora / openEuler：
    ```bash
-   sudo apt install \
-     ./auritype-pinyin-data_*.deb \
-     ./auritype-wubi-data_*.deb \
-     ./auritype-model-4m_*.deb
+   sudo dnf install -y gcc make pkgconf-pkg-config \
+     cairo-devel pango-devel glib2-devel fontconfig-devel \
+     python3 python3-gobject python3-cairo ibus cargo rustc
+   ```
+   > Rust >= 1.85（MSRV），系统 `rustc` 或 `rustup` 均可。不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。打正式分包时再装 `debhelper` 或 `rpm-build`。
+
+2. **拉取并安装静态词库与可选 4M 模型**。文件装到 `/usr/share/auritype/lexicons` 与 `models`，deb 与 rpm 机器同一条命令：
+   ```bash
+   cd ~/projects/auritype/auritype-data
+   make fetch          # 默认 GitHub Releases；离线目录用 AURI_DATA_MIRROR=file:///...
+   sudo make install
    ```
 
-3. **编译并安装核心运行时 `libauri`**：
+3. **编译并安装核心运行时 `libauri`**。`sudo make install` 写入 `libauri.so.1`、`auritype-personalizationd`、systemd user unit 和 `libauri-common` 的配置/emoji/symbol。库目录在 Debian 上是 multiarch，在 RPM 上是 `/usr/lib64`：
    ```bash
    cd ~/projects/auritype/libauri
-   make build
+   make build          # 不要 sudo；sudo 环境里没有 rustup
    sudo make install
-   # 或直接通过分包安装（推荐，便于随时 dpkg -V / 卸载还原）：
-   # make debs && sudo apt install ./dist/packages/libauri1_*.deb ./dist/packages/libauri-common_*.deb ./dist/packages/auritype-personalizationd_*.deb
    ```
 
 4. **拉取候选面板字体并安装 `ibus-auritype` 前端**：
@@ -120,7 +124,7 @@ make -C panel install && ibus restart
 
 ### 1. 只贡献 `ibus-auritype` 前端（IBus 桥接 / Wayland&X11 面板 / GTK4 设置）
 
-先从系统源或 Releases 安装 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`，然后：
+先用上一节的 `sudo make install` 装好 `libauri` 与词库（deb / rpm 同一条路径），或从本机软件源安装 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`，然后：
 
 ```bash
 git clone https://github.com/auritype/ibus-auritype.git
@@ -165,10 +169,14 @@ git clone https://github.com/auritype/ibus-auritype.git
 
 ### 5. 国内镜像加速与信创 / 断网离线构建（OBS / Koji / sbuild）
 
-- **镜像环境变量**：所有资源下载脚本均禁止硬编码单一域名，支持覆盖为国内镜像或本地离线目录（`file:///...`）：
-  - `AURI_DATA_MIRROR`：覆盖 `auritype-data` 词库与模型源
-  - `AURI_LIBAURI_MIRROR`：覆盖 `libauri` Release 产物源
+- **镜像环境变量**：所有资源下载脚本均禁止硬编码单一域名，支持覆盖为国内镜像或本地离线目录（`file:///...`）。优先级：具体变量 > 统一镜像根 > 默认 GitHub Releases：
+  - `AURI_MIRROR`（统一镜像根）：设置一次即可。首选**扁平布局**——一个目录/网址里按文件名平铺三仓全部资产（词库 `.alx`、模型、字体、上游 `.deb`/`.rpm` 文件名天然全局唯一）；旧的 org 布局 `<AURI_MIRROR>/<repo>/releases/download/<tag>/…` 及 `<mirror>/<tag>/…` 仍自动回退。镜像目录可用 `auritype-data` 仓的 `make export-mirror`（或 `make export-mirror TAR=zst` 打成单个 `auritype-assets.tar.zst`）一键生成，如 `AURI_MIRROR=file:///mnt/mirror/auritype` 或 `https://你的域名/auritype/`
+  - **本地复用**：多仓开发机上 `libauri` 的 `make fetch-lexicons` 会硬链接同级 `../auritype-data/downloaded/` 或系统 `/usr/share/auritype/lexicons` 中已有的词库（`AURI_NO_LEXICON_REUSE=1` 禁用），`make test` 在 `data/lexicons` 缺失时经 `AURI_LEXICON_ROOT` 自动复用同一批文件，不再重复下载第二份
+  - `AURI_DATA_MIRROR`：覆盖 `auritype-data` 词库、模型与数据包源
+  - `AURI_LIBAURI_MIRROR`：覆盖 `libauri` Release 产物源（合包 remote 模式）
   - `AURI_FONT_MIRROR`：覆盖 `ibus-auritype` `fonts-v1` 字体源
+- **共享缓存**：词库/模型/字体按 SHA-256 内容寻址缓存在 `${AURI_CACHE_DIR:-~/.cache/auritype}/sha256/`（`AURI_CACHE_DIR=off` 禁用），跨仓只下载一次；合包 remote 下载改由 Release 的 `SHA256SUMS` 校验完整性。各仓入口统一为 `make fetch`（资产 + Cargo 依赖）。
+- **合包双模式**：默认 `remote` 按 `packaging/upstream-pins.env` 从 Release/镜像下载钉扎包（单仓 checkout + CI 即可发版）；多仓本地联调加 `UPSTREAM=local`（如 `make bundle-deb UPSTREAM=local`，或 `AURI_UPSTREAM_SOURCE=local`），只复制同级 `../libauri/dist` 与 `../auritype-data/dist` 里已经打好的 `.deb` 或 `.rpm`（可用 `LIBAURI_SRC` / `AURITYPE_DATA_SRC` 指定检出目录）。目录里还没有包时，会在对应仓库执行 `make debs` 或 `make rpms`。
 - **100% 断网源码重建**：每个正式 Release 均同步提供 `libauri-X.Y.Z-vendored.tar.xz` 与 `ibus-auritype-X.Y.Z-vendored.tar.xz`（内置 `vendor/` 与 `.cargo/config.toml`），解压后在无外网构建机上可直接以 `--offline --locked` 完成全部编译与打包。
 
 ---

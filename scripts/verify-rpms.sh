@@ -8,10 +8,11 @@ RPM_DIR="${1:-${ROOT}/dist/rpms}"
 die() { echo "FAIL: $*" >&2; exit 1; }
 ok()  { echo "  OK: $*"; }
 [ -d "${RPM_DIR}" ] || die "directory not found: ${RPM_DIR}"
+RPM_DIR="$(cd "${RPM_DIR}" && pwd)"
 
 if ! command -v rpm >/dev/null 2>&1 || ! command -v rpm2cpio >/dev/null 2>&1; then
   command -v docker >/dev/null 2>&1 || die "need rpm/rpm2cpio or docker"
-  BASE_IMAGE="${RPM_BASE_IMAGE:-fedora:41}"
+  BASE_IMAGE="${RPM_BASE_IMAGE:-fedora:42}"
   safe_tag="$(printf '%s' "${BASE_IMAGE}" | tr ':/' '__')"
   VERIFY_IMAGE="$(docker images --format '{{.Repository}}:{{.Tag}}' \
     | grep -E "^auritype-ibus-rpm-builder:${safe_tag}" | head -n1 || true)"

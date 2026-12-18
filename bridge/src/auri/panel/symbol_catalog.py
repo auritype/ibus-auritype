@@ -347,7 +347,6 @@ def discover_symbol_bin() -> Path | None:
     for ancestor in [here] + list(here.parents)[:8]:
         for rel in (
             Path("../libauri/data/symbol/symbol.bin"),
-            Path("deps/libauri/data/symbol/symbol.bin"),
             Path("data/symbol/symbol.bin"),
         ):
             cand = (ancestor / rel).resolve()

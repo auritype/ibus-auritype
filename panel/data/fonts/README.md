@@ -10,6 +10,9 @@ Fetch and verify before building packages or running `make dev-install`:
 bash scripts/fetch-fonts.sh
 # Mainland China / intranet / offline directory override:
 # AURI_FONT_MIRROR=file:///path/to/fonts-v1 bash scripts/fetch-fonts.sh
+# Or the unified flat mirror (one directory holding every repo's assets by
+# basename; build it with auritype-data's `make export-mirror`):
+# AURI_MIRROR=file:///mnt/mirror/auritype bash scripts/fetch-fonts.sh
 ```
 
 `AlibabaPuHuiTi-3-55-Regular*.ttf` are redistributed unmodified under the Alibaba PuHuiTi 3.0

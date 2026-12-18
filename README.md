@@ -19,7 +19,7 @@ AuriType 采用清晰的多端开源分仓架构（零 Git submodule、零大二
 - **信创与 LTS 桌面零门槛安装**：可选 GTK4/libadwaita 设置窗拆分为 `ibus-auritype-setup`，核心包 `ibus-auritype` 不再硬依赖 `gir1.2-adw-1 (>= 1.4)`，可直接安装于 Debian 12、Ubuntu 22.04、麒麟 Kylin V10、统信 UOS V20 与 openEuler 22.03。
 - **DFSG 合规隔离**：`auritype-model-4m` 为 `Recommends` 而非硬 `Depends`，缺失模型时引擎天然 fail-open 降级；核心套件完全满足 Debian `main` / Fedora / openEuler 仓库准入要求。
 - **零冲突并存**：所有共享配置与目录（`/usr/share/auritype/{config,emoji,symbol,models/channel-cost-v1.txt}`）统一归 `libauri-common`，与 `fcitx5-auritype` 同机安装零路径冲突。
-- **断网可构建 & 镜像解耦**：支持 `AURI_FONT_MIRROR` / `AURI_LIBAURI_MIRROR` / `AURI_DATA_MIRROR`（含本地 `file://` 目录），并提供 `make vendored-tarball` 离线源码包。
+- **断网可构建 & 镜像解耦**：合包有双模式——默认（CI/单仓）按 `packaging/upstream-pins.env` 从 Release/镜像下载钉扎包，`make bundle-deb UPSTREAM=local`（或 `AURI_UPSTREAM_SOURCE=local`）从同级 `libauri/dist` 与 `auritype-data/dist` 复制已经打好的包。词库与字体可用 `AURI_DATA_MIRROR` / `AURI_FONT_MIRROR` / `AURI_LIBAURI_MIRROR`（含本地 `file://`），或一次设置 `AURI_MIRROR` 指向一个扁平单目录（全部资产按文件名平铺，由 `auritype-data` 的 `make export-mirror` 一键生成目录或单个 `.tar.zst`）。另提供 `make vendored-tarball` 离线源码包。
 
 ## 快速开始
 
@@ -42,8 +42,9 @@ make test
 # 3. 打包分包（ibus-auritype + ibus-auritype-setup）并校验门禁
 make deb && make verify-debs
 
-# 4. 组装离线单文件合包 auritype_*.deb（自动消费上游 pinned libauri 与 auritype-data 包）
+# 4. 组装离线单文件合包 auritype_*.deb（默认消费上游 pinned 包；本地多仓联调加 UPSTREAM=local）
 make bundle-deb && make verify-debs
+# make bundle-deb UPSTREAM=local   # 从 ../libauri/dist + ../auritype-data/dist 复制已打好的包
 
 # 5. 生成断网可编译的 vendored 源码包
 make vendored-tarball

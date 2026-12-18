@@ -1,14 +1,11 @@
-# 语料与 Emoji 原材料（构建输入，不入库）
-/data/
-# 候选面板字体（~30 MiB，托管于 fonts-v1 Release，经 scripts/fetch-fonts.sh 拉取）
+# Candidate panel fonts (~30 MiB, hosted on fonts-v1 Release, fetched by scripts/fetch-fonts.sh)
 /panel/data/fonts/*.ttf
-# Offline Cargo vendoring
+
+# Offline Cargo vendoring (produced by make vendored-tarball)
 /vendor/
+
 # Rust
 **/target/
-# 保留产品级 workspace lockfile
-!runtime/Cargo.lock
-!runtime/c-abi/Cargo.lock
 
 # Python
 **/.venv/
@@ -19,40 +16,43 @@
 **/.ruff_cache/
 **/*.egg-info/
 
-# Debian（产物应在 dist/packages/；下列防止 dpkg 落点误入库）
-**/debian/.debhelper/
-**/debian/files
-**/debian/*.substvars
-packaging/debian/auritype-wubi-data/
-**/debian/*-root/
-**/debian/ibus-auritype/
-**/debian/ibus-auritype-pinyin-data/
-**/debian/*.debhelper.log
-**/debian/debhelper-build-stamp
-/*.deb
-/*.ddeb
-/*.changes
-/*.buildinfo
-# 模型许可以同目录的 LICENSE 文本为准，打包不装 PDF。
-models/auri-rerank-4m/*.pdf
+# Debian build residue. Normal builds run in an isolated staging copy
+# (scripts/build-debs.sh); these patterns only guard against a manual
+# dpkg-buildpackage run inside packaging/.
+/packaging/debian/.debhelper/
+/packaging/debian/.panel-target/
+/packaging/debian/.cargo-target/
+/packaging/debian/.cargo-home/
+/packaging/debian/tmp/
+/packaging/debian/ibus-auritype/
+/packaging/debian/ibus-auritype-setup/
+/packaging/debian/files
+/packaging/debian/*.substvars
+/packaging/debian/*.debhelper
+/packaging/debian/*.debhelper.log
+/packaging/debian/debhelper-build-stamp
+
+# RPM build residue
+/packaging/rpm/.rpmbuild/
+/packaging/rpm/.docker-cache/
+
+# Build artifacts (collected under dist/packages or dist/rpms)
+/dist/
+*.deb
+*.ddeb
+*.rpm
+*.changes
+*.buildinfo
 
 # Editors / OS
 .vscode/
 .idea/
 .DS_Store
 
-# 实机锚点门禁快照（scripts/field-anchor-gate.sh）
+# Local gate snapshots and runtime droppings
 .field-anchor/
-
-# AI / Copilot
-# .agent/
-
-# Runtime data
+.project-knowledge/evidence/
 *.log
 *.pid
 **/coverage/
-**/dist/
 **/build/
-
-# Generated Project Knowledge evidence artifacts
-.project-knowledge/evidence/

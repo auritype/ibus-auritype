@@ -8,7 +8,8 @@ SHELL := /bin/bash
 
 PANEL_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 MANIFEST  := $(PANEL_ROOT)/Cargo.toml
-CARGO_TARGET_DIR ?= $(PANEL_ROOT)/target
+# 命令行可覆盖；忽略环境里残留的 CARGO_TARGET_DIR。
+CARGO_TARGET_DIR = $(PANEL_ROOT)/target
 BIN       := $(CARGO_TARGET_DIR)/release/auritype-panel
 
 DESTDIR  ?=

@@ -10,8 +10,12 @@
 #
 # Options:
 #   --bundle             Assemble auritype-*.rpm from staged upstream + frontend RPMs
+#                        (upstream from pinned Releases by default;
+#                         --upstream=local copies sibling ../libauri/dist and
+#                         ../auritype-data/dist instead)
+#   --upstream=remote|local
 #   --profile=dev|release
-#   --base-image=IMAGE   Container base image (default fedora:41; e.g. rockylinux:9, openeuler/openeuler:22.03-lts-sp4)
+#   --base-image=IMAGE   Container base image (default fedora:42; e.g. rockylinux:9, openeuler/openeuler:22.03-lts-sp4)
 #   --native             Force host rpmbuild
 #   --docker             Force Docker rpmbuild
 #   --wipe-dist          Clear default dist/rpms
@@ -24,7 +28,8 @@ DO_BUNDLE=0
 PROFILE="release"
 DO_WIPE_DIST=0
 RUNNER="auto"
-BASE_IMAGE="${RPM_BASE_IMAGE:-fedora:41}"
+BASE_IMAGE="${RPM_BASE_IMAGE:-fedora:42}"
+UPSTREAM_MODE="${AURI_UPSTREAM_SOURCE:-remote}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -32,9 +37,10 @@ while [ $# -gt 0 ]; do
     --wipe-dist) DO_WIPE_DIST=1; shift ;;
     --native) RUNNER="native"; shift ;;
     --docker) RUNNER="docker"; shift ;;
+    --upstream=*) UPSTREAM_MODE="${1#--upstream=}"; shift ;;
     --profile=*) PROFILE="${1#--profile=}"; shift ;;
     --base-image=*) BASE_IMAGE="${1#--base-image=}"; shift ;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     -*) echo "ERROR: unknown flag: $1" >&2; exit 2 ;;
     *) break ;;
   esac
@@ -71,6 +77,7 @@ if [ "${DO_WIPE_DIST}" -eq 1 ]; then
   rm -rf "${RPM_DIR}"
 fi
 mkdir -p "${RPM_DIR}"
+RPM_DIR="$(cd "${RPM_DIR}" && pwd)"
 
 RPMBUILD_FLAGS=()
 if [ "${PROFILE}" = "dev" ]; then
@@ -126,7 +133,13 @@ else
     ' -- "${RPMBUILD_FLAGS[@]}"
 fi
 
+case "${UPSTREAM_MODE}" in
+  remote|local) ;;
+  *) echo "ERROR: --upstream must be remote|local, got: ${UPSTREAM_MODE}" >&2; exit 2 ;;
+esac
+
 if [ "${DO_BUNDLE}" -eq 1 ]; then
+  bash "${ROOT}/scripts/fetch-upstream-pkgs.sh" --format=rpm --upstream="${UPSTREAM_MODE}" "${RPM_DIR}"
   bash "${ROOT}/scripts/pack-rpm-bundle.sh" "${RPM_DIR}"
 fi
 
