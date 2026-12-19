@@ -17,6 +17,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: "1.93"
+          components: rustfmt, clippy
       - name: Install panel & bridge test dependencies
         run: |
           sudo apt-get update
