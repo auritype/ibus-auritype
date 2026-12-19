@@ -1,3 +1,9 @@
+ibus-auritype (2.0.1-4) unstable; urgency=medium
+
+  * Re-pin libauri 2.1.0-6, which now publishes arm64 .debs (release pipeline arm64 matrix leg; c-abi version-script fix for GNU non-x86 targets).
+
+ -- AuriType Group <dev@auritype.com>  Sat, 19 Dec 2026 13:45:26 +0800
+
 ibus-auritype (2.0.1-3) unstable; urgency=medium
 
   * Bridge CI gates restored and green in CI for the first time: pinned dev tools (ruff/mypy/pytest), fixed accumulated lint and type errors (panel protocol narrowing, lexicon_choice tuple return, _call_bridge overloads), CI installs pinned libauri1 and Gtk4/Adw typelibs; coverage gate calibrated to measured CI baseline.

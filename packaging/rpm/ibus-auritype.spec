@@ -254,6 +254,9 @@ fi
 %{_datadir}/applications/com.auritype.Setup.desktop
 
 %changelog
+* Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-4
+- Re-pin libauri 2.1.0-6 (now publishes arm64 .debs); bundle staging
+  fetches data .deb/.rpm assets published on auritype-data releases.
 * Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-3
 - Bridge CI gates restored and green: pinned dev tools, accumulated
   lint/type fixes, CI installs pinned libauri1 + Gtk4/Adw typelibs.
