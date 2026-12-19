@@ -174,9 +174,7 @@ class CopyProjectionReadingTests(unittest.TestCase):
     def test_match_quality_is_copied_from_reserved0(self) -> None:
         from auri.abi.utils import copy_projection
 
-        o = _output_view(
-            [("上海", "1", "shànghǎi", AURI_MATCH_QUALITY_FUZZY)]
-        )
+        o = _output_view([("上海", "1", "shànghǎi", AURI_MATCH_QUALITY_FUZZY)])
         cp = copy_projection(1, o)
         self.assertEqual(
             cp.candidates,
@@ -228,9 +226,7 @@ class CandidateReadingColumnTests(unittest.TestCase):
         renderer, client = _renderer()
         _seed_preedit(renderer)
         renderer._render_candidates(
-            _candidates_view(
-                [("上海", "1", "shànghǎi", AURI_MATCH_QUALITY_EXACT)]
-            )
+            _candidates_view([("上海", "1", "shànghǎi", AURI_MATCH_QUALITY_EXACT)])
         )
         self.assertEqual(_column(client, "text"), ["上海"])
         self.assertEqual(client.last_show.preedit, Preedit("shgnhai", 7))
@@ -240,9 +236,7 @@ class CandidateReadingColumnTests(unittest.TestCase):
         renderer, client = _renderer()
         _seed_preedit(renderer)
         renderer._render_candidates(
-            _candidates_view(
-                [("随缘", "1", "(suí yuán)", AURI_MATCH_QUALITY_FUZZY)]
-            )
+            _candidates_view([("随缘", "1", "(suí yuán)", AURI_MATCH_QUALITY_FUZZY)])
         )
         self.assertEqual(_column(client, "text"), ["随缘"])
         self.assertEqual(client.last_show.preedit, Preedit("shgnhai", 7))
@@ -253,9 +247,7 @@ class CandidateReadingColumnTests(unittest.TestCase):
         _seed_preedit(renderer)
         # Exact quality：模拟链路丢失 match_quality 时仍应嵌读音。
         renderer._render_candidates(
-            _candidates_view(
-                [("随时", "1", "随(suí)时", AURI_MATCH_QUALITY_EXACT)]
-            )
+            _candidates_view([("随时", "1", "随(suí)时", AURI_MATCH_QUALITY_EXACT)])
         )
         self.assertEqual(_column(client, "text"), ["随(suí)时"])
         self.assertEqual(_column(client, "reading"), [""])

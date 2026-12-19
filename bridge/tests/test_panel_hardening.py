@@ -96,7 +96,15 @@ class PanelRenderPerfTests(unittest.TestCase):
         )
         env = {**os.environ, "CARGO_TARGET_DIR": target}
         subprocess.run(
-            ["cargo", "build", "--release", "-p", "auritype-panel", "--manifest-path", str(root / "Cargo.toml")],
+            [
+                "cargo",
+                "build",
+                "--release",
+                "-p",
+                "auritype-panel",
+                "--manifest-path",
+                str(root / "Cargo.toml"),
+            ],
             check=True,
             env=env,
             cwd=root,
@@ -106,7 +114,9 @@ class PanelRenderPerfTests(unittest.TestCase):
         samples: list[float] = []
         for _ in range(30):
             t0 = time.perf_counter()
-            subprocess.run([str(bin_path), "--render-png", str(out), "--size", "16"], check=True)
+            subprocess.run(
+                [str(bin_path), "--render-png", str(out), "--size", "16"], check=True
+            )
             samples.append((time.perf_counter() - t0) * 1000.0)
         samples.sort()
         p99 = samples[int(len(samples) * 0.99)]

@@ -362,7 +362,9 @@ def userdict_root(config_path: Path | None = None) -> Path:
     return Path.home() / ".local" / "share" / APP_DIR_NAME / USERDICT_DIR_NAME
 
 
-def userdict_dir(config_path: Path | None = None, *, code_space: str = "pinyin") -> Path:
+def userdict_dir(
+    config_path: Path | None = None, *, code_space: str = "pinyin"
+) -> Path:
     """One code-space partition under the user-dictionary root."""
     return userdict_root(config_path) / _userdict_code_space(code_space)
 
@@ -1437,9 +1439,7 @@ def _save_prefs_patch_unlocked(
         if "wubi_select_keys_enabled" in dirty:
             wubi["select_keys_enabled"] = bool(prefs.wubi_select_keys_enabled)
         if "wubi_z_behavior" in dirty:
-            wubi["z_behavior"] = _clamp_z_behavior(
-                prefs.wubi_z_behavior, "commercial"
-            )
+            wubi["z_behavior"] = _clamp_z_behavior(prefs.wubi_z_behavior, "commercial")
         existing["wubi"] = wubi
 
     if dirty & pinyin_fields:

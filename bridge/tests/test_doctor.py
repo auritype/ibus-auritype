@@ -5,6 +5,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 from auri.doctor import (
     WL_TOOLKIT_LINE,
@@ -19,7 +20,7 @@ from auri.xim_bridge import SYNC_ENV
 
 
 def _report(**kwargs) -> XimReport:
-    base = dict(
+    base: dict[str, Any] = dict(
         session_type="wayland",
         desktop="ubuntu:GNOME",
         engine="auritype-pinyin",
@@ -30,11 +31,21 @@ def _report(**kwargs) -> XimReport:
         owner=0,
         daemon_up=True,
         jetbrains=(),
-        caret_ext_path=Path("/usr/share/gnome-shell/extensions/auritype-window-origin@auritype"),
+        caret_ext_path=Path(
+            "/usr/share/gnome-shell/extensions/auritype-window-origin@auritype"
+        ),
         caret_bus_owned=True,
     )
     base.update(kwargs)
     return XimReport(**base)
+
+
+def _recording_enable(enabled: list[str]):
+    def _enable(uuid: str) -> bool:
+        enabled.append(uuid)
+        return True
+
+    return _enable
 
 
 class RenderTests(unittest.TestCase):
@@ -98,9 +109,13 @@ class RepairTests(unittest.TestCase):
                 calls.append(args)
                 return 0
 
-            code = repair_xim(systemctl=systemctl, unit_dir=root, system_unit=root / "missing.service")
+            code = repair_xim(
+                systemctl=systemctl, unit_dir=root, system_unit=root / "missing.service"
+            )
             self.assertEqual(code, 0)
-            self.assertEqual(calls, [["daemon-reload"], ["enable", "--now", "auritype-xim.service"]])
+            self.assertEqual(
+                calls, [["daemon-reload"], ["enable", "--now", "auritype-xim.service"]]
+            )
             text = (root / "auritype-xim.service").read_text(encoding="utf-8")
             self.assertIn(f"Environment={SYNC_ENV}=1", text)
             self.assertNotIn("--kill-daemon", text)
@@ -119,7 +134,7 @@ class RepairTests(unittest.TestCase):
             code = repair_gnome_caret(
                 user_ext_root=root / "user-exts",
                 system_ext_dir=missing_system,
-                enable_fn=lambda uuid: (enabled.append(uuid), True)[1],
+                enable_fn=_recording_enable(enabled),
             )
             self.assertEqual(code, 0)
             self.assertEqual(enabled, ["auritype-window-origin@auritype"])
@@ -149,7 +164,7 @@ class RepairTests(unittest.TestCase):
             code = repair_gnome_caret(
                 user_ext_root=user_root,
                 system_ext_dir=system,
-                enable_fn=lambda uuid: (enabled.append(uuid), True)[1],
+                enable_fn=_recording_enable(enabled),
             )
             self.assertEqual(code, 0)
             self.assertEqual(enabled, ["auritype-window-origin@auritype"])

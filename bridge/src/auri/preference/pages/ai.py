@@ -289,9 +289,7 @@ class AiPage(PrefPage):
     def _on_cloud_toggled(self, active: bool) -> None:
         if self._loading:
             return
-        if active and (
-            self._helper_missing or not credential_store.helper_available()
-        ):
+        if active and (self._helper_missing or not credential_store.helper_available()):
             self._apply_helper_gate(True)
             self._loading = True
             try:

@@ -19,7 +19,7 @@ import logging
 import os
 import zlib
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Literal
 
 # 采用标准包内绝对导入，确保安装为包后无路径异常
 from auri.abi import types as ffi_safe
@@ -261,9 +261,7 @@ class Session:
             ffi_safe.py_to_string_view(text) if text else None
             for text in (app_id, process_name, wm_class, appimage)
         ]
-        pointers = [
-            ctypes.byref(view) if view is not None else None for view in views
-        ]
+        pointers = [ctypes.byref(view) if view is not None else None for view in views]
         fn(self._rt, self._sid.value, *pointers)
 
     def set_mode_scope_raw(self, scope: int) -> Any:
@@ -317,7 +315,9 @@ class Session:
     def suggestion_selected_raw(self, slot_index: int) -> Any:
         fn = getattr(lib, "auri_e_suggestion_selected", None)
         if fn is None:
-            raise RuntimeError("auri_e_suggestion_selected unavailable; rebuild libauri")
+            raise RuntimeError(
+                "auri_e_suggestion_selected unavailable; rebuild libauri"
+            )
         return fn(
             self._rt,
             self._sid.value,
@@ -496,7 +496,7 @@ class Session:
         outcome.state = state
         outcome.reason = reason
         st = lib.auri_e_host_outcome(self._rt, self._sid.value, ctypes.byref(outcome))
-        evidence = "unknown"
+        evidence: Literal["submitted", "observed", "rejected", "unknown"] = "unknown"
         if state == ffi_safe.AURI_HOST_OP_OBSERVED:
             evidence = "observed"
         elif state == ffi_safe.AURI_HOST_OP_REJECTED:

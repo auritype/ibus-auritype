@@ -252,7 +252,7 @@ class ContinuationRendererTests(unittest.TestCase):
         late.frame_id = 9
         late.preedit = None
         late.preedit_kind = 0
-        late.candidates = [("候", "1", "")]
+        late.candidates = [("候", "1", "", 0)]
         late.prediction = "别的建议"
         self.renderer._paint_copied(late)
 
@@ -296,7 +296,9 @@ class ContinuationRendererTests(unittest.TestCase):
             self.renderer.apply_input_frame(_Frame())
         self.assertFalse(self.renderer._host_hold_visible)
         self.assertEqual(self.renderer._aux_text, "")
-        self.assertEqual(self.renderer._panel_preedit.text, "ni")
+        panel_preedit = self.renderer._panel_preedit
+        assert panel_preedit is not None
+        self.assertEqual(panel_preedit.text, "ni")
 
     def test_hide_panel_clears_ready(self) -> None:
         with self.renderer._panel_batch():

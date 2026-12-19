@@ -14,6 +14,9 @@
 **/.pytest_cache/
 **/.mypy_cache/
 **/.ruff_cache/
+**/.coverage
+**/coverage.xml
+**/htmlcov/
 **/*.egg-info/
 
 # Debian build residue. Normal builds run in an isolated staging copy

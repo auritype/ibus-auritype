@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 from typing import Sequence
 
-from gi.repository import Gio, IBus  # type: ignore[attr-defined]
+from gi.repository import Gio, IBus
 
 from auri.adapters.engine.base import AuriBaseEngine
 from auri.adapters.relative_caret import get_relative_caret_monitor

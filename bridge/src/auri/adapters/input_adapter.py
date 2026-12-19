@@ -6,7 +6,7 @@ import time
 
 import logging
 
-from gi.repository import GLib, IBus  # type: ignore[attr-defined]
+from gi.repository import GLib, IBus
 
 from auri.abi.types import (
     AURI_DISPO_CONSUMED,
@@ -58,6 +58,7 @@ def focus_bounce_action(
     if leave_pending and name == hold and ic_path == hold_path:
         return "same"
     return "switch"
+
 
 # Shift 键 Keysym（X11）：用于检测孤立 Shift Tap 释放事件，调度到期 wake-up。
 SHIFT_L = 0xFFE1
@@ -170,7 +171,7 @@ class IBusInputAdapter:
             # SymbolPad 键盘合同（D′）：Escape 关；方向键移网格焦点；Enter/空格上屏；
             # PageUp/Down 翻页；普通字符先关再处理一次。
             if self._renderer.symbol_pad_visible:
-                from gi.repository import IBus as _IBus  # type: ignore[attr-defined]
+                from gi.repository import IBus as _IBus
 
                 kv = int(keyval)
                 if kv == int(_IBus.KEY_Escape):
@@ -289,7 +290,10 @@ class IBusInputAdapter:
                     preedit_len = _pe.contents.text.len if _pe else 0
                     logger.debug(
                         "[shift-debug] process_key: keyval=0x%04X mode=0x%04X disp=%d is_press=%d",
-                        keyval, fmode, fdisp, is_press,
+                        keyval,
+                        fmode,
+                        fdisp,
+                        is_press,
                     )
                     # 现场诊断（DEBUG、无文本）：每键只有长度与判定，用来定位
                     # 「组合在哪个键上消失」。需要时用 AURI_DEBUG=1 打开。
@@ -429,7 +433,9 @@ class IBusInputAdapter:
             edge = boundary_edge(direction, before, self._renderer.page_bounds())
             self._renderer.note_boundary(edge)
             return
-        if modifiers & (AURI_MOD_SHIFT | AURI_MOD_CONTROL | AURI_MOD_ALT | AURI_MOD_META):
+        if modifiers & (
+            AURI_MOD_SHIFT | AURI_MOD_CONTROL | AURI_MOD_ALT | AURI_MOD_META
+        ):
             return
         focus_dir = focus_direction_for_key(keyval)
         if focus_dir is None:
@@ -506,7 +512,9 @@ class IBusInputAdapter:
         if not self._renderer.has_scheduled_pending_commit():
             self._renderer.flush_pending_commit()
         self._session.queue_or_execute(self._send_reset)
-        logger.info("input reset. pending_commit=%s", self._renderer.has_pending_commit())
+        logger.info(
+            "input reset. pending_commit=%s", self._renderer.has_pending_commit()
+        )
 
     def _send_reset(self):
         with self._session.process_lock("reset"):
@@ -580,7 +588,11 @@ class IBusInputAdapter:
             logger.info("FOCUS_BOUNCE same client=%r path=%r", client, ic_path)
             self._properties.push_properties()
             return
-        if pending and self._held_focus_client and (client or "") != self._held_focus_client:
+        if (
+            pending
+            and self._held_focus_client
+            and (client or "") != self._held_focus_client
+        ):
             self._commit_focus_leave()
         self._held_focus_client = client or ""
         self._held_focus_path = ic_path
@@ -663,9 +675,7 @@ class IBusInputAdapter:
                 )
                 if app_id:
                     self._session.set_app_identity_raw(app_id)
-                    logger.info(
-                        "Focus application %r (client %r).", app_id, client
-                    )
+                    logger.info("Focus application %r (client %r).", app_id, client)
             out = self._session.focus_raw(focused, reason)
             self._paint_focus_frame(out, focused=focused)
 
@@ -692,7 +702,9 @@ class IBusInputAdapter:
         hint, auri_purpose, direction = map_ibus_content_type(purpose, hints)
         self._host.update_content_type(hint, auri_purpose, direction)
         hints_enum = getattr(IBus, "InputHints", None)
-        private = int(getattr(hints_enum, "PRIVATE", 1 << 11)) if hints_enum else (1 << 11)
+        private = (
+            int(getattr(hints_enum, "PRIVATE", 1 << 11)) if hints_enum else (1 << 11)
+        )
         self._renderer.set_secret_input(
             is_secret_purpose(purpose) or bool(hints & private)
         )
@@ -702,7 +714,11 @@ class IBusInputAdapter:
         logger.info(
             "set_content_type: hint=%d purpose=%d direction=%d "
             "(ibus_purpose=%s ibus_hints=%s)",
-            hint, auri_purpose, direction, purpose, hints,
+            hint,
+            auri_purpose,
+            direction,
+            purpose,
+            hints,
         )
 
     def _send_content_type(self, hint: int, purpose: int, direction: int):

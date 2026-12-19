@@ -78,22 +78,15 @@ class PanelStatusLadderTests(unittest.TestCase):
 
     def test_priority_order_without_grab(self) -> None:
         """caps > english > simp/trad when grab signal is absent."""
-        self.assertEqual(
-            panel_status_from_frame(AURI_MODE_DIRECT, AURI_LOCK_OBS_CAPS).kind,
-            PanelStatusKind.CAPS,
-        )
-        self.assertEqual(
-            panel_status_from_frame(AURI_MODE_DIRECT, 0).kind,
-            PanelStatusKind.DIRECT,
-        )
-        self.assertEqual(
-            panel_status_from_frame(AURI_MODE_NATIVE, 0).kind,
-            PanelStatusKind.SIMP,
-        )
-        self.assertEqual(
-            panel_status_from_frame(AURI_MODE_NATIVE | AURI_MODE_TRADITIONAL, 0).kind,
-            PanelStatusKind.TRAD,
-        )
+        for mode, lock, expected in (
+            (AURI_MODE_DIRECT, AURI_LOCK_OBS_CAPS, PanelStatusKind.CAPS),
+            (AURI_MODE_DIRECT, 0, PanelStatusKind.DIRECT),
+            (AURI_MODE_NATIVE, 0, PanelStatusKind.SIMP),
+            (AURI_MODE_NATIVE | AURI_MODE_TRADITIONAL, 0, PanelStatusKind.TRAD),
+        ):
+            paint = panel_status_from_frame(mode, lock)
+            assert paint is not None
+            self.assertEqual(paint.kind, expected)
 
 
 if __name__ == "__main__":
@@ -133,9 +126,7 @@ class WubiPanelStatusTests(unittest.TestCase):
 
 class ShuangpinPanelStatusTests(unittest.TestCase):
     def test_shuangpin_native_symbols(self) -> None:
-        simp = panel_status_from_frame(
-            AURI_MODE_NATIVE, 0, pinyin_scheme="shuangpin"
-        )
+        simp = panel_status_from_frame(AURI_MODE_NATIVE, 0, pinyin_scheme="shuangpin")
         self.assertIsNotNone(simp)
         assert simp is not None
         self.assertEqual(simp.kind, PanelStatusKind.SIMP)

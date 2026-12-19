@@ -44,6 +44,7 @@ class ProtocolBindingTests(unittest.TestCase):
         self.assertTrue(t.bind("frame", 9, 1))
         item = t.lookup("frame", 9, 1)
         self.assertIsNotNone(item)
+        assert item is not None
         self.assertEqual(item.evidence_state, "submitted")
         self.assertEqual(item.platform_serial_or_cookie, 0)
         self.assertTrue(t.advance_evidence("frame", 9, "observed", terminal=True))
@@ -53,6 +54,7 @@ class ProtocolBindingTests(unittest.TestCase):
         t = ProtocolBindingTable(1, clock=FakeClock())
         self.assertTrue(t.bind("host", 7, 1, evidence="submitted"))
         item = t.lookup("host", 7, 1)
+        assert item is not None
         self.assertEqual(item.evidence_state, "submitted")
         self.assertNotEqual(item.evidence_state, "observed")
 
@@ -86,7 +88,9 @@ class ProtocolBindingTests(unittest.TestCase):
         self.assertFalse(t.update_cookie("host", 7, 1, 99))
         self.assertTrue(t.bind("host", 7, 2, cookie=22))
         self.assertIsNone(t.lookup("host", 7, 1))
-        self.assertEqual(t.lookup("host", 7, 2).platform_serial_or_cookie, 22)
+        bound = t.lookup("host", 7, 2)
+        assert bound is not None
+        self.assertEqual(bound.platform_serial_or_cookie, 22)
 
     def test_ttl_expires(self) -> None:
         clock = FakeClock(0)

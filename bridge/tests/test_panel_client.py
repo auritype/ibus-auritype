@@ -10,7 +10,7 @@ import socket
 import time
 import unittest
 
-from gi.repository import GLib  # type: ignore[attr-defined]
+from gi.repository import GLib
 
 from auri.panel import protocol as p
 from auri.panel.client import ACK_MISS_LIMIT, ACK_TIMEOUT_S, PanelClient
@@ -84,7 +84,9 @@ def _show(client: PanelClient, epoch: int = 1, text: str = "江苏") -> p.Show:
 class PanelClientTests(unittest.TestCase):
     def setUp(self) -> None:
         self.now = 100.0
-        self.client = PanelClient("/nonexistent", spawner=self._no_spawn, clock=lambda: self.now)
+        self.client = PanelClient(
+            "/nonexistent", spawner=self._no_spawn, clock=lambda: self.now
+        )
         self.mine, self.peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         self.listener = _Listener()
 
@@ -98,7 +100,9 @@ class PanelClientTests(unittest.TestCase):
 
     def test_handshake_replays_latest_state(self) -> None:
         self.client.set_style(p.Style(size=20.0))
-        anchor = p.SetAnchor(1, p.Rect(5, 6, 2, 18), 1.0, p.COORD_X11_ROOT, p.QUALITY_COMPOSITION)
+        anchor = p.SetAnchor(
+            1, p.Rect(5, 6, 2, 18), 1.0, p.COORD_X11_ROOT, p.QUALITY_COMPOSITION
+        )
         self.client.set_anchor(anchor)
         self.client.show(_show(self.client), self.listener)
         self.client.attach(self.mine)
@@ -217,8 +221,9 @@ class PanelClientTests(unittest.TestCase):
         self.peer.send(frame(p.Ack(9, 0, 0)))
         pump(lambda: self.listener.symbol_failed > 0)
         self.assertEqual(self.listener.symbol_failed, 1)
-        self.assertIsInstance(self.client._vis, p.HideSymbolPad)
-        self.assertEqual(self.client._vis.session_id, 3)
+        vis = self.client._vis
+        assert isinstance(vis, p.HideSymbolPad)
+        self.assertEqual(vis.session_id, 3)
         self.assertFalse(self.client.symbol_show_pending())
 
     def test_idle_exit_parks_panel(self) -> None:
@@ -265,7 +270,9 @@ class PanelClientTests(unittest.TestCase):
         for _ in range(5):
             last = _show(self.client, text="最新")
             self.client.show(last, self.listener)
-        anchor = p.SetAnchor(9, p.Rect(1, 2, 3, 4), 1.0, p.COORD_X11_ROOT, p.QUALITY_CARET)
+        anchor = p.SetAnchor(
+            9, p.Rect(1, 2, 3, 4), 1.0, p.COORD_X11_ROOT, p.QUALITY_CARET
+        )
         self.client.set_anchor(anchor)
         self.assertEqual(set(self.client._pending), {"vis", "anchor"})
         received: list[p.Msg] = []

@@ -9,7 +9,9 @@ from auri.xim_bridge import supervise
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="auritype-xim: %(levelname)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="auritype-xim: %(levelname)s: %(message)s"
+    )
     return supervise(sleep=time.sleep)
 
 

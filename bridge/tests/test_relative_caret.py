@@ -15,6 +15,8 @@ from auri.panel import protocol as p
 from auri.panel.anchor import CARET_RELATIVE
 from auri.panel.presenter import CandidateItem, CandidatePresenter
 
+from typing import Any
+
 from panel_fakes import FakePanelClient
 
 
@@ -36,7 +38,10 @@ class RelativeCaretMonitorTests(unittest.TestCase):
     def setUp(self) -> None:
         self.mon = RelativeCaretMonitor()
         self.got: list[tuple[int, int, int, int]] = []
-        self.mon.bind("/org/freedesktop/IBus/InputContext_17", relative_cb=lambda *a: self.got.append(a))
+        self.mon.bind(
+            "/org/freedesktop/IBus/InputContext_17",
+            relative_cb=lambda *a: self.got.append(a),
+        )
 
     def _msg(
         self,
@@ -97,14 +102,18 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         self.assertEqual(abs_got, [(100, 200, 2, 18)])
 
     def test_ignores_wrong_path(self) -> None:
-        self.mon._on_message(MagicMock(), self._msg(path="/org/freedesktop/IBus/InputContext_99"), True)
+        self.mon._on_message(
+            MagicMock(), self._msg(path="/org/freedesktop/IBus/InputContext_99"), True
+        )
         self.assertEqual(self.got, [])
 
     def test_ignores_outgoing_and_panel_iface(self) -> None:
         self.mon._on_message(MagicMock(), self._msg(), False)
         self.mon._on_message(
             MagicMock(),
-            self._msg(iface="org.freedesktop.IBus.Panel", path="/org/freedesktop/IBus/Panel"),
+            self._msg(
+                iface="org.freedesktop.IBus.Panel", path="/org/freedesktop/IBus/Panel"
+            ),
             True,
         )
         self.assertEqual(self.got, [])
@@ -130,7 +139,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         """已绑定路径上的零尺寸上报也不得投递（与回放路径一致）。"""
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_17", body=(25, 69, 0, 0)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_17", body=(25, 69, 0, 0)
+            ),
             True,
         )
         self.assertEqual(self.got, [])
@@ -140,7 +151,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         self.mon.bind(None)
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(25, 69, 0, 0)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(25, 69, 0, 0)
+            ),
             True,
         )
         self.mon.bind(
@@ -151,13 +164,16 @@ class RelativeCaretMonitorTests(unittest.TestCase):
 
     def test_replay_callback_exception_is_caught(self) -> None:
         """回放回调抛异常不得打断 focus_in 的 bind。"""
+
         def boom(*_a):
             raise RuntimeError("boom")
 
         self.mon.bind(None)
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)
+            ),
             True,
         )
         self.mon.bind("/org/freedesktop/IBus/InputContext_13", relative_cb=boom)
@@ -167,12 +183,16 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         self.mon.bind(None)
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)
+            ),
             True,
         )
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_11", body=(511, 300, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_11", body=(511, 300, 10, 26)
+            ),
             True,
         )
         got13: list[tuple[int, int, int, int]] = []
@@ -193,7 +213,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         self.mon.bind(None)
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)
+            ),
             True,
         )
         self.assertEqual(self.got, [])
@@ -206,7 +228,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         # 回放后即消费，不会重复投递。
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(999, 999, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(999, 999, 10, 26)
+            ),
             True,
         )
         self.assertEqual(self.got, [(211, 48, 10, 26), (999, 999, 10, 26)])
@@ -220,7 +244,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         )
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)
+            ),
             True,
         )
         self.mon.bind(None)
@@ -242,7 +268,9 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         )
         self.mon._on_message(
             MagicMock(),
-            self._msg(path="/org/freedesktop/IBus/InputContext_6", body=(211, 48, 10, 26)),
+            self._msg(
+                path="/org/freedesktop/IBus/InputContext_6", body=(211, 48, 10, 26)
+            ),
             True,
         )
         self.mon.bind(None)
@@ -291,11 +319,15 @@ class RelativeCaretMonitorTests(unittest.TestCase):
         with patch.object(rc.time, "monotonic", return_value=100.0):
             self.mon._on_message(
                 MagicMock(),
-                self._msg(path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)),
+                self._msg(
+                    path="/org/freedesktop/IBus/InputContext_13", body=(211, 48, 10, 26)
+                ),
                 True,
             )
         got: list[tuple[int, int, int, int]] = []
-        with patch.object(rc.time, "monotonic", return_value=100.0 + rc._RECENT_CARET_TTL_S + 0.1):
+        with patch.object(
+            rc.time, "monotonic", return_value=100.0 + rc._RECENT_CARET_TTL_S + 0.1
+        ):
             self.mon.bind(
                 "/org/freedesktop/IBus/InputContext_13",
                 relative_cb=lambda *a: got.append(a),
@@ -308,11 +340,11 @@ class RelativeThroughPresenterTests(unittest.TestCase):
     def test_bus_relative_becomes_quality_none_anchor(self) -> None:
         from unittest.mock import patch
 
-        client = FakePanelClient()
+        client: Any = FakePanelClient()
         selected: list[int] = []
         presenter = CandidatePresenter(
             client, selected.append, lambda _d: None, w0_wait_ms=0
-        )  # type: ignore[arg-type]
+        )
         presenter.set_focus_client("gtk3-im:gnome-terminal-server")
         presenter.set_caret_relative(6, -94, 0, 22)
         self.assertEqual(presenter.caret_kind, CARET_RELATIVE)

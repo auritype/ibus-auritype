@@ -168,9 +168,7 @@ class CommitOrderingTests(unittest.TestCase):
         # KeyRelease 空帧不得再次提交。
         renderer.apply_input_frame(_Frame(), replace_projection=False)
         renderer.flush_pending_commit()
-        self.assertEqual(
-            engine.commits, ["我们，"], "同一按键不得两次上屏同样内容"
-        )
+        self.assertEqual(engine.commits, ["我们，"], "同一按键不得两次上屏同样内容")
 
     def test_clause_commit_with_residual_lands_once(self) -> None:
         renderer, engine = _renderer()
@@ -181,7 +179,9 @@ class CommitOrderingTests(unittest.TestCase):
         self.assertEqual(
             engine.commits, ["测试，"], "残部继续组合 → 一次性提交（词条 + 标点）"
         )
-        self.assertTrue(renderer.clause_residual_armed(), "残部还在时要挡住上屏回声 Reset")
+        self.assertTrue(
+            renderer.clause_residual_armed(), "残部还在时要挡住上屏回声 Reset"
+        )
         self.assertIsNone(renderer._pending_commit)
         renderer.flush_pending_commit()
         self.assertEqual(engine.commits, ["测试，"])

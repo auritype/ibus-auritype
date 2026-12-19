@@ -114,7 +114,11 @@ def panel_status_from_frame(
             "静默状态",
         )
     if bool(int(lock_obs) & AURI_LOCK_OBS_CAPS):
-        _logger.debug("[shift-debug] panel_status: mode=0x%04X lock_obs=0x%X → CAPS", int(mode), int(lock_obs))
+        _logger.debug(
+            "[shift-debug] panel_status: mode=0x%04X lock_obs=0x%X → CAPS",
+            int(mode),
+            int(lock_obs),
+        )
         return PanelStatusPaint(
             PanelStatusKind.CAPS,
             "A",
@@ -366,9 +370,11 @@ def copy_projection(sid: int, o: auri_output_t) -> CopiedProjection:
                     auri_span_t,
                     AURI_SPAN_BASELINE_SIZE,
                 ):
-                    preedit_spans.append((int(span.start), int(span.end), int(span.style)))
+                    preedit_spans.append(
+                        (int(span.start), int(span.end), int(span.style))
+                    )
 
-    cands: list[tuple[str, str]] = []
+    cands: list[tuple[str, str, str, int]] = []
     highlighted = AURI_NO_HIGHLIGHT
     page = 0
     enhancement_provenance = 0

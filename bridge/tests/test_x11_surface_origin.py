@@ -30,9 +30,7 @@ class GtkImClientTests(unittest.TestCase):
         self.assertTrue(
             x11._wm_matches("gtk3-im:firefox_firefox", "Navigator", "Firefox")
         )
-        self.assertFalse(
-            x11._wm_matches("gtk3-im:firefox_firefox", "cursor", "Cursor")
-        )
+        self.assertFalse(x11._wm_matches("gtk3-im:firefox_firefox", "cursor", "Cursor"))
 
 
 class PresenterX11OriginTests(unittest.TestCase):

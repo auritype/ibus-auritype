@@ -18,18 +18,16 @@ import weakref
 from collections import deque
 from typing import Callable, Protocol
 
-from gi.repository import GLib  # type: ignore[attr-defined]
+from gi.repository import GLib
 
 from auri.panel import protocol as p
-
-logger = logging.getLogger(__name__)
-
 from auri.runtime_bootstrap import (
     PANEL_DISABLED,
     PANEL_ENV,
-    SYSTEM_PANEL,
     get_runtime,
 )
+
+logger = logging.getLogger(__name__)
 
 CHILD_FD = 3
 
@@ -53,11 +51,14 @@ PERMANENT_EXIT_CODES = frozenset({2, 3, 5})
 
 
 def idle_exit_ms() -> int:
-    raw = os.environ.get("AURITYPE_PANEL_IDLE_EXIT_MS", str(DEFAULT_IDLE_EXIT_MS)).strip()
+    raw = os.environ.get(
+        "AURITYPE_PANEL_IDLE_EXIT_MS", str(DEFAULT_IDLE_EXIT_MS)
+    ).strip()
     try:
         return max(0, int(raw))
     except ValueError:
         return DEFAULT_IDLE_EXIT_MS
+
 
 # 写端满时只保留每个槽位的最新一条，按此顺序冲刷（样式 → 锚点 → 显隐）。
 _SLOTS = ("style", "anchor", "vis")
@@ -240,7 +241,9 @@ class PanelClient:
             return False
         logger.info("panel started pid=%d exe=%s", pid, exe)
         self._pid = pid
-        self._child_id = GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, self._on_child_exit)
+        self._child_id = GLib.child_watch_add(
+            GLib.PRIORITY_DEFAULT, pid, self._on_child_exit
+        )
         self.attach(sock)
         return True
 
@@ -259,7 +262,7 @@ class PanelClient:
         self._send(p.SetStyle(self._style), "style")
         if self._anchor is not None:
             self._send(self._anchor, "anchor")
-        if self._panel_visible():
+        if self._panel_visible() and self._vis is not None:
             self._send(self._vis, "vis")
             self._arm_heartbeat()
 
@@ -293,7 +296,9 @@ class PanelClient:
             if kill:
                 self._signal(signal.SIGKILL)
             elif self._reap_id is None:
-                self._reap_id = GLib.timeout_add(EOF_REAP_GRACE_MS, self._kill_lingering)
+                self._reap_id = GLib.timeout_add(
+                    EOF_REAP_GRACE_MS, self._kill_lingering
+                )
 
     def _signal(self, sig: int) -> None:
         if self._pid is None:
@@ -341,7 +346,12 @@ class PanelClient:
         self._schedule_restart()
 
     def _schedule_restart(self) -> None:
-        if self._restart_id is not None or self._disabled or self._closing or self._parked:
+        if (
+            self._restart_id is not None
+            or self._disabled
+            or self._closing
+            or self._parked
+        ):
             return
         delay = self._backoff_ms
         self._backoff_ms = min(self._backoff_ms * 2, BACKOFF_MAX_MS)
@@ -355,7 +365,12 @@ class PanelClient:
 
     def _arm_idle_exit(self) -> None:
         self._cancel_idle_exit()
-        if self._idle_exit_ms <= 0 or self._closing or self._disabled or self._sock is None:
+        if (
+            self._idle_exit_ms <= 0
+            or self._closing
+            or self._disabled
+            or self._sock is None
+        ):
             return
         self._idle_id = GLib.timeout_add(self._idle_exit_ms, self._on_idle_exit)
 
@@ -473,7 +488,10 @@ class PanelClient:
     def _arm_out(self) -> None:
         if self._out_id is None and self._sock is not None:
             self._out_id = GLib.unix_fd_add_full(
-                GLib.PRIORITY_DEFAULT, self._sock.fileno(), GLib.IOCondition.OUT, self._on_writable
+                GLib.PRIORITY_DEFAULT,
+                self._sock.fileno(),
+                GLib.IOCondition.OUT,
+                self._on_writable,
             )
 
     def _on_writable(self, _fd: int, _cond: int) -> bool:
@@ -620,7 +638,9 @@ class PanelClient:
                     if cb is not None:
                         cb(msg)
             elif owner is None or msg.frame_id != self.shown_frame_id:
-                logger.debug("drop %s for stale frame %d", type(msg).__name__, msg.frame_id)
+                logger.debug(
+                    "drop %s for stale frame %d", type(msg).__name__, msg.frame_id
+                )
             elif isinstance(msg, p.UserSelect):
                 owner.on_user_select(msg.page_index)
             elif isinstance(msg, p.UserPage):
@@ -633,9 +653,16 @@ class PanelClient:
                 owner.on_user_action(msg.action)
         elif isinstance(msg, p.HelloAck):
             self.renderer, self.surface = msg.renderer, msg.surface
-            logger.info("panel ready: renderer=%d surface=%d", msg.renderer, msg.surface)
+            logger.info(
+                "panel ready: renderer=%d surface=%d", msg.renderer, msg.surface
+            )
         elif isinstance(msg, p.Log):
-            logger.log(_LOG_LEVELS.get(msg.level, logging.INFO), "panel[%d]: %s", msg.code, msg.detail)
+            logger.log(
+                _LOG_LEVELS.get(msg.level, logging.INFO),
+                "panel[%d]: %s",
+                msg.code,
+                msg.detail,
+            )
 
 
 _client: PanelClient | None = None

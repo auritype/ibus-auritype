@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Callable, Final
 
-from gi.repository import Gio, GLib  # type: ignore[attr-defined]
+from gi.repository import Gio, GLib
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,12 @@ def parse_caret_body(body: object) -> tuple[int, int, int, int] | None:
     if not isinstance(unpacked, (tuple, list)) or len(unpacked) != 4:
         return None
     try:
-        x, y, w, h = (int(unpacked[0]), int(unpacked[1]), int(unpacked[2]), int(unpacked[3]))
+        x, y, w, h = (
+            int(unpacked[0]),
+            int(unpacked[1]),
+            int(unpacked[2]),
+            int(unpacked[3]),
+        )
     except (TypeError, ValueError):
         return None
     return x, y, w, h
@@ -250,11 +255,7 @@ class RelativeCaretMonitor:
                     self._path_client,
                 )
                 continue
-            cb = (
-                self._relative_cb
-                if member == RELATIVE_MEMBER
-                else self._absolute_cb
-            )
+            cb = self._relative_cb if member == RELATIVE_MEMBER else self._absolute_cb
             if cb is None:
                 continue
             try:

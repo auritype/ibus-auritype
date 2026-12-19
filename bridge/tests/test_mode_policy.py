@@ -51,12 +51,8 @@ class ClientIdentity(unittest.TestCase):
         self.assertIsNone(identity_for_focus("gnome-shell", "gnome-shell"))
 
     def test_placeholder_does_not_steal_a_just_seen_app(self) -> None:
-        self.assertIsNone(
-            identity_for_focus("fake", "cursor", anchored=True)
-        )
-        self.assertIsNone(
-            identity_for_focus("gnome-shell", "cursor", anchored=True)
-        )
+        self.assertIsNone(identity_for_focus("fake", "cursor", anchored=True))
+        self.assertIsNone(identity_for_focus("gnome-shell", "cursor", anchored=True))
         self.assertEqual(
             identity_for_focus("gnome-shell", "cursor", anchored=False),
             "cursor",

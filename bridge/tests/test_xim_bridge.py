@@ -10,7 +10,14 @@ from auri.adapters.frame_renderer import IBusFrameRenderer
 from auri.adapters.input_adapter import IBusInputAdapter
 from auri.panel.client import PanelClient
 from auri.panel.presenter import CandidateItem, CandidatePresenter
-from auri.xim_bridge import SYNC_ENV, child_argv, child_env, decide, publish_im_modules, server_selection_atom
+from auri.xim_bridge import (
+    SYNC_ENV,
+    child_argv,
+    child_env,
+    decide,
+    publish_im_modules,
+    server_selection_atom,
+)
 from panel_fakes import FakePanelClient
 
 
@@ -74,7 +81,7 @@ class PublishTests(unittest.TestCase):
         import auri.xim_bridge as bridge
 
         original = bridge.subprocess.run
-        bridge.subprocess.run = runner
+        bridge.subprocess.run = runner  # type: ignore[assignment]
         try:
             publish_im_modules({"PATH": "/usr/bin", SYNC_ENV: "1"})
         finally:
@@ -82,7 +89,12 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(seen.get("ok"), "1")
 
     def test_session_file_exports_sync_mode(self) -> None:
-        path = Path(__file__).resolve().parents[1] / "data" / "environment.d" / "50-auritype.conf"
+        path = (
+            Path(__file__).resolve().parents[1]
+            / "data"
+            / "environment.d"
+            / "50-auritype.conf"
+        )
         text = path.read_text(encoding="utf-8")
         self.assertIn("XMODIFIERS=@im=ibus", text)
         self.assertIn(f"{SYNC_ENV}=1", text)
@@ -96,7 +108,14 @@ class KeyPathTests(unittest.TestCase):
             inspect.getsource(PanelClient._send),
             inspect.getsource(PanelClient._write),
         ]
-        forbidden = ("call_sync", "subprocess", "Popen", "check_output", "xdotool", "getExtents")
+        forbidden = (
+            "call_sync",
+            "subprocess",
+            "Popen",
+            "check_output",
+            "xdotool",
+            "getExtents",
+        )
         for body in bodies:
             for token in forbidden:
                 self.assertNotIn(token, body)

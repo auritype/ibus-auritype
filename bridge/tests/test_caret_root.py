@@ -118,7 +118,9 @@ class CaretRootPresenterTests(unittest.TestCase):
         caret_root.set_owned_for_tests(True)
         caret_root.set_restore_last_caret_for_tests(lambda: (4, 1278, 1019, 0, 16))
         presenter, client = fake_presenter(w0_wait_ms=0)
-        presenter.set_focus_client("gnome-shell", "/org/freedesktop/IBus/InputContext_4")
+        presenter.set_focus_client(
+            "gnome-shell", "/org/freedesktop/IBus/InputContext_4"
+        )
         presenter.anchor_symbol_pad()
         anchor = client.of(p.SetAnchor)[-1]
         self.assertEqual(anchor.quality, p.QUALITY_COMPOSITION)
@@ -127,9 +129,13 @@ class CaretRootPresenterTests(unittest.TestCase):
     def test_symbol_pad_restore_miss_falls_back_to_window(self) -> None:
         caret_root.set_owned_for_tests(True)
         caret_root.set_restore_last_caret_for_tests(lambda: None)
-        caret_root.set_stage_caret_for_tests(lambda x, y, w, h, may_be_global: (x, y, w, h))
+        caret_root.set_stage_caret_for_tests(
+            lambda x, y, w, h, may_be_global: (x, y, w, h)
+        )
         presenter, client = fake_presenter(w0_wait_ms=0)
-        presenter.set_focus_client("gnome-shell", "/org/freedesktop/IBus/InputContext_4")
+        presenter.set_focus_client(
+            "gnome-shell", "/org/freedesktop/IBus/InputContext_4"
+        )
         presenter.anchor_symbol_pad()
         anchor = client.of(p.SetAnchor)[-1]
         self.assertEqual(anchor.quality, p.QUALITY_WINDOW)
@@ -137,11 +143,19 @@ class CaretRootPresenterTests(unittest.TestCase):
 
     def test_symbol_pad_with_fresh_caret_does_not_restore(self) -> None:
         caret_root.set_owned_for_tests(True)
-        caret_root.set_stage_caret_for_tests(lambda x, y, w, h, may_be_global: (x, y, w, h))
+        caret_root.set_stage_caret_for_tests(
+            lambda x, y, w, h, may_be_global: (x, y, w, h)
+        )
         calls: list[int] = []
-        caret_root.set_restore_last_caret_for_tests(lambda: calls.append(1) or None)
+
+        def restore() -> None:
+            calls.append(1)
+
+        caret_root.set_restore_last_caret_for_tests(restore)
         presenter, client = fake_presenter(w0_wait_ms=0)
-        presenter.set_focus_client("gnome-shell", "/org/freedesktop/IBus/InputContext_4")
+        presenter.set_focus_client(
+            "gnome-shell", "/org/freedesktop/IBus/InputContext_4"
+        )
         presenter.set_caret(429, 978, 0, 18)
         presenter.anchor_symbol_pad()
         self.assertEqual(calls, [])
@@ -154,9 +168,12 @@ class CaretRootPresenterTests(unittest.TestCase):
             lambda x, y, w, h, may_be_global: (1920 + x, 232 + y, w, h)
         )
         calls: list[int] = []
-        caret_root.set_restore_last_caret_for_tests(
-            lambda: calls.append(1) or (9, 1, 1, 1, 1)
-        )
+
+        def restore():
+            calls.append(1)
+            return (9, 1, 1, 1, 1)
+
+        caret_root.set_restore_last_caret_for_tests(restore)
         presenter, client = fake_presenter(w0_wait_ms=0)
         presenter.set_focus_client("gtk4-im:gnome-text-editor")
         presenter.set_caret_relative(15, 40, 2, 18)
@@ -170,9 +187,14 @@ class CaretRootPresenterTests(unittest.TestCase):
         caret_root.set_owned_for_tests(True)
         caret_root.set_restore_last_caret_for_tests(lambda: None)
         scheduled: list[int] = []
+
+        def schedule(ms: int, _cb) -> int:
+            scheduled.append(ms)
+            return len(scheduled)
+
         presenter, client = fake_presenter(
             w0_wait_ms=300,
-            schedule_timeout=lambda ms, _cb: scheduled.append(ms) or len(scheduled),
+            schedule_timeout=schedule,
             cancel_timeout=lambda _i: None,
         )
         presenter.set_focus_client("gtk3-im:gnome-terminal-server")
@@ -220,9 +242,14 @@ class CaretRootPresenterTests(unittest.TestCase):
     def test_owned_cache_locks_logical_without_adding_origin(self) -> None:
         caret_root.set_owned_for_tests(True)
         hits: list[str] = []
+
+        def resolve(c: str) -> tuple[int, int]:
+            hits.append(c)
+            return (1, 1)
+
         presenter, client = fake_presenter(
             w0_wait_ms=0,
-            resolve_surface_origin=lambda c: hits.append(c) or (1, 1),
+            resolve_surface_origin=resolve,
         )
         presenter.set_focus_client("gtk4-im:gnome-text-editor")
         caret_root.publish(1, 640, 420, 2, 18)
@@ -246,11 +273,15 @@ class CaretRootPresenterTests(unittest.TestCase):
             scheduled.append(ms)
             return 1
 
+        def resolve(c: str) -> tuple[int, int]:
+            hits.append(c)
+            return (9, 9)
+
         presenter, client = fake_presenter(
             w0_wait_ms=0,
             schedule_timeout=schedule,
             cancel_timeout=lambda _i: None,
-            resolve_surface_origin=lambda c: hits.append(c) or (9, 9),
+            resolve_surface_origin=resolve,
         )
         presenter.set_focus_client("gtk4-im:gnome-text-editor")
         presenter.set_caret_relative(6, 20, 2, 18)
@@ -414,7 +445,9 @@ class CaretRootPresenterTests(unittest.TestCase):
         self.assertEqual("\n".join(rejected.output).count("CARET_REJECTED"), 1)
         self.assertEqual(presenter.caret_kind, 0)
 
-    def test_owned_timeout_places_inside_the_focus_window_then_upgrades_once(self) -> None:
+    def test_owned_timeout_places_inside_the_focus_window_then_upgrades_once(
+        self,
+    ) -> None:
         def convert(x, y, w, h, may_be_global):
             self.assertFalse(may_be_global)
             if (x, y, w, h) == _WINDOW_POINT:
@@ -492,14 +525,20 @@ class GnomeCaretEnableTests(unittest.TestCase):
         self.assertEqual(disabled, [])
 
     def test_apply_writes_both_keys(self) -> None:
-        settings = _ShellSettings(["ubuntu-dock@ubuntu.com"], [caret_root.EXTENSION_UUID])
-        self.assertTrue(caret_root.apply_enabled_extension(settings, caret_root.EXTENSION_UUID))
+        settings = _ShellSettings(
+            ["ubuntu-dock@ubuntu.com"], [caret_root.EXTENSION_UUID]
+        )
+        self.assertTrue(
+            caret_root.apply_enabled_extension(settings, caret_root.EXTENSION_UUID)
+        )
         self.assertEqual(
             settings.enabled,
             ["ubuntu-dock@ubuntu.com", caret_root.EXTENSION_UUID],
         )
         self.assertEqual(settings.disabled, [])
-        self.assertFalse(caret_root.apply_enabled_extension(settings, caret_root.EXTENSION_UUID))
+        self.assertFalse(
+            caret_root.apply_enabled_extension(settings, caret_root.EXTENSION_UUID)
+        )
 
     def test_gnome_desktop_persists_before_shell_is_up(self) -> None:
         action = caret_root.plan_gnome_caret_enable(

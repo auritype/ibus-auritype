@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import logging
-from typing import Callable, TypeVar, Any
+from typing import Callable, TypeVar, Any, overload
 
 
-from gi.repository import IBus  # type: ignore[attr-defined]
+from gi.repository import IBus
 
 
 from auri.domain.protocols import EngineInputPort
@@ -37,9 +37,15 @@ class AuriBaseEngine(IBus.Engine):
         """插上通信缆线（注入桥）。"""
         self._bridge = bridge
 
+    @overload
+    def _call_bridge(self, action: Callable[[EngineInputPort], T]) -> T | None: ...
+
+    @overload
+    def _call_bridge(self, action: Callable[[EngineInputPort], T], default: T) -> T: ...
+
     def _call_bridge(
-        self, action: Callable[[EngineInputPort], T], default: T = None
-    ) -> T:
+        self, action: Callable[[EngineInputPort], T], default: T | None = None
+    ) -> T | None:
         """异常屏障：桥未连接或内部崩溃时安全降级。"""
         if self._bridge is None:
             return default

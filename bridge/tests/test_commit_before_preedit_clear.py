@@ -47,7 +47,6 @@ class CommitAfterPreeditClearTests(unittest.TestCase):
         self.assertEqual(engine.commits, ["你好："], "一条完整 commit，立即送达")
         self.assertIsNone(renderer._pending_commit)
 
-
     def test_fifth_code_commit_keeps_residual_preedit(self) -> None:
         """P6 五码顶字：同帧 commit + 新 preedit 走 remaining 分支，第 5 码不被清掉。"""
         renderer, engine, client = _renderer_with_panel()

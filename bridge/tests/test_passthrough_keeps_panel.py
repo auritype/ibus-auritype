@@ -38,9 +38,7 @@ class ReplaceProjectionPolicyTests(unittest.TestCase):
 
     def test_consumed_always_replaces(self) -> None:
         frame = MagicMock(preedit=None, candidates=None, commit=None)
-        self.assertTrue(
-            should_replace_key_projection(True, AURI_DISPO_CONSUMED, frame)
-        )
+        self.assertTrue(should_replace_key_projection(True, AURI_DISPO_CONSUMED, frame))
 
     def test_passthrough_with_paint_replaces(self) -> None:
         frame = MagicMock(preedit=object(), candidates=None, commit=None)
@@ -70,7 +68,9 @@ class PassthroughKeepsPanelTests(unittest.TestCase):
     def test_empty_passthrough_press_keeps_candidates(self) -> None:
         engine = MagicMock()
         presenter, client = fake_presenter()
-        renderer = IBusFrameRenderer(engine, session=MagicMock(sid=1), presenter=presenter)
+        renderer = IBusFrameRenderer(
+            engine, session=MagicMock(sid=1), presenter=presenter
+        )
         renderer._set_candidates(
             [CandidateItem("你好"), CandidateItem("拟好")],
             highlighted=0,
@@ -91,14 +91,18 @@ class PassthroughKeepsPanelTests(unittest.TestCase):
                 renderer._paint_present_fields_if_any(empty)
 
         self.assertTrue(client.visible, "候选窗应保持可见")
-        self.assertEqual([c.text for c in client.last_show.candidates], ["你好", "拟好"])
+        self.assertEqual(
+            [c.text for c in client.last_show.candidates], ["你好", "拟好"]
+        )
         self.assertEqual(client.last_show.aux, "ni'hao")
 
     def test_forced_empty_passthrough_clears_candidates(self) -> None:
         """Caps 按下 flush 后：空 PassThrough 帧必须清掉组合窗。"""
         engine = MagicMock()
         presenter, client = fake_presenter()
-        renderer = IBusFrameRenderer(engine, session=MagicMock(sid=1), presenter=presenter)
+        renderer = IBusFrameRenderer(
+            engine, session=MagicMock(sid=1), presenter=presenter
+        )
         renderer._set_candidates(
             [CandidateItem("你好")], highlighted=0, page=0, page_size=10
         )
@@ -118,7 +122,9 @@ class PassthroughKeepsPanelTests(unittest.TestCase):
     def test_empty_consumed_clears_candidates(self) -> None:
         engine = MagicMock()
         presenter, client = fake_presenter()
-        renderer = IBusFrameRenderer(engine, session=MagicMock(sid=1), presenter=presenter)
+        renderer = IBusFrameRenderer(
+            engine, session=MagicMock(sid=1), presenter=presenter
+        )
         renderer._set_candidates(
             [CandidateItem("你好")], highlighted=0, page=0, page_size=10
         )

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 from auri.adapters import atspi_geometry as ag
 from auri.panel import protocol as p
@@ -15,8 +15,12 @@ from panel_fakes import FakePanelClient
 
 class ClientAppHintTests(unittest.TestCase):
     def test_strips_im_prefix(self) -> None:
-        self.assertEqual(ag.client_app_hint("gtk3-im:gnome-terminal-server"), "gnome-terminal-server")
-        self.assertEqual(ag.client_app_hint("gtk4-im:org.gnome.TextEditor"), "org.gnome.TextEditor")
+        self.assertEqual(
+            ag.client_app_hint("gtk3-im:gnome-terminal-server"), "gnome-terminal-server"
+        )
+        self.assertEqual(
+            ag.client_app_hint("gtk4-im:org.gnome.TextEditor"), "org.gnome.TextEditor"
+        )
 
     def test_skips_shell_and_fake(self) -> None:
         self.assertIsNone(ag.client_app_hint("gnome-shell"))
@@ -115,7 +119,9 @@ class GlobalizeTests(unittest.TestCase):
 
 class RelativeToRootTests(unittest.TestCase):
     def test_adds_origin(self) -> None:
-        self.assertEqual(ag.relative_to_root(6, 3, 0, 22, (1946, 302)), (1952, 305, 0, 22))
+        self.assertEqual(
+            ag.relative_to_root(6, 3, 0, 22, (1946, 302)), (1952, 305, 0, 22)
+        )
 
 
 class _Rect:
@@ -228,7 +234,9 @@ class FocusSniffTests(unittest.TestCase):
         self.assertEqual(frame.child_reads, 0)
         self.assertEqual(frame.extent_reads, 1)
         self.assertEqual(got, [("gtk3-im:firefox_firefox", (1920, 232 + 40))])
-        self.assertEqual(ag.resolve_surface_origin("gtk3-im:firefox_firefox"), (1920, 272))
+        self.assertEqual(
+            ag.resolve_surface_origin("gtk3-im:firefox_firefox"), (1920, 272)
+        )
         with (
             patch.object(ag, "list_monitors", return_value=mons),
             patch.object(ag, "_pointer_root", return_value=None),
@@ -408,7 +416,9 @@ class ResolveSurfaceOriginTests(unittest.TestCase):
 
     def test_returns_none_without_atspi(self) -> None:
         with patch.object(ag, "_load_atspi", return_value=None):
-            self.assertIsNone(ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"))
+            self.assertIsNone(
+                ag.resolve_surface_origin("gtk3-im:gnome-terminal-server")
+            )
 
 
 class RememberOriginTests(unittest.TestCase):
@@ -432,16 +442,24 @@ class RememberOriginTests(unittest.TestCase):
         got: list[tuple[int, int]] = []
         ag._on_origin = lambda _c, o: got.append(o)
         ag._remember((1543, 937))
-        self.assertEqual(ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (1543, 937))
+        self.assertEqual(
+            ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (1543, 937)
+        )
         ag._remember((0, 0))
-        self.assertEqual(ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (0, 0))
+        self.assertEqual(
+            ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (0, 0)
+        )
         self.assertEqual(got[-1], (0, 0))
 
     def test_zero_upgrade_to_nonzero_allowed(self) -> None:
         ag._remember((0, 0))
-        self.assertEqual(ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (0, 0))
+        self.assertEqual(
+            ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (0, 0)
+        )
         ag._remember((1920, 232))
-        self.assertEqual(ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (1920, 232))
+        self.assertEqual(
+            ag.resolve_surface_origin("gtk3-im:gnome-terminal-server"), (1920, 232)
+        )
 
     def test_other_hint_may_start_at_zero(self) -> None:
         ag._remember((1920, 232))
@@ -532,9 +550,7 @@ class RefreshFocusOriginTests(unittest.TestCase):
         """切到终端时旧应用 focus source 不能把面板锁到旧窗口。"""
         old_frame = _Node("frame", _Rect(0, 0, 800, 600))
         old_app = _App("org.gnome.TextEditor", [old_frame])
-        old_entry = _Node(
-            "entry", _Rect(1, 2, 8, 18), old_frame, application=old_app
-        )
+        old_entry = _Node("entry", _Rect(1, 2, 8, 18), old_frame, application=old_app)
         frame = _Node("frame", _Rect(100, 80, 800, 600))
         app = _App("gnome-terminal-server", [frame])
         ag._atspi = _FakeAtspi(_App("desktop", [app]))
@@ -555,7 +571,9 @@ class RefreshFocusOriginTests(unittest.TestCase):
         mons = [ag.MonitorGeom(0, 0, 1920, 1080, primary=True)]
         with (
             patch.object(ag, "list_monitors", return_value=mons),
-            patch.object(ag, "read_frame_origin", side_effect=AssertionError("atspi")) as read,
+            patch.object(
+                ag, "read_frame_origin", side_effect=AssertionError("atspi")
+            ) as read,
         ):
             self.assertIsNone(ag.refresh_focus_origin("gtk4-im:gnome-text-editor"))
             read.assert_not_called()
@@ -573,10 +591,18 @@ class RefreshFocusOriginTests(unittest.TestCase):
 
         set_owned_for_tests(True)
         try:
-            ag._on_focus_event(type("E", (), {"type": "window:activate", "detail1": 1, "source": _Boom()})())
+            ag._on_focus_event(
+                type(
+                    "E",
+                    (),
+                    {"type": "window:activate", "detail1": 1, "source": _Boom()},
+                )()
+            )
             ag._queued_source = _Boom()
             self.assertFalse(ag._flush_source())
-            with patch.object(ag, "read_frame_origin", side_effect=AssertionError("atspi")):
+            with patch.object(
+                ag, "read_frame_origin", side_effect=AssertionError("atspi")
+            ):
                 ag._cache_hint = "gnome-text-editor"
                 ag._cache_origin = (12, 40)
                 self.assertEqual(
@@ -707,9 +733,12 @@ class PresenterAtspiResolveTests(unittest.TestCase):
         presenter.set_focus_client("gtk3-im:gnome-terminal-server")
         presenter.set_caret_relative(6, 3, 0, 22)
         self.assertEqual(presenter.caret_kind, CARET_RELATIVE)
-        with patch.object(presenter, "_start_relative_poll"), patch(
-            "auri.adapters.pointer_geometry.infer_surface_origin_from_pointer",
-            return_value=None,
+        with (
+            patch.object(presenter, "_start_relative_poll"),
+            patch(
+                "auri.adapters.pointer_geometry.infer_surface_origin_from_pointer",
+                return_value=None,
+            ),
         ):
             presenter.present(candidates=[CandidateItem("你")])
         self.assertEqual(client.of(p.SetAnchor)[-1].rect, p.Rect(100, 200, 2, 18))

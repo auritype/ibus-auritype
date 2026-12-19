@@ -33,6 +33,7 @@ class PaginateTests(unittest.TestCase):
         self.assertEqual(paginate(40, 0, 0), (0, 10, 0, 4))
         self.assertEqual(paginate(0, 0, 0), (0, 0, 0, 1))
 
+
 class AnchorSourceTests(unittest.TestCase):
     def test_placeholder_caret_is_invalid(self) -> None:
         self.assertFalse(valid_caret(0, 0, 0, 0))
@@ -161,7 +162,9 @@ class PresenterTests(unittest.TestCase):
         self.assertEqual(len(self.client.of(p.SetAnchor)), n, "迟到根锚点不得升级 HUD")
         self.assertEqual(self.client.of(p.SetAnchor)[-1].quality, p.QUALITY_NONE)
 
-    def test_symbol_pad_anchors_at_the_current_caret_not_the_last_composition(self) -> None:
+    def test_symbol_pad_anchors_at_the_current_caret_not_the_last_composition(
+        self,
+    ) -> None:
         self.presenter.set_caret(10, 20, 2, 18)
         self.presenter.present(candidates=ITEMS)
         self.presenter.present(candidates=[])
@@ -197,7 +200,9 @@ class PresenterTests(unittest.TestCase):
 
     def test_symbol_pad_hides_lingering_candidates_first(self) -> None:
         self.presenter.set_caret(10, 20, 2, 18)
-        self.presenter.present(candidates=[], suggestions=["联想", None, None, None, None])
+        self.presenter.present(
+            candidates=[], suggestions=["联想", None, None, None, None]
+        )
         self.presenter.set_caret(30, 20, 2, 18)
         self.presenter.anchor_symbol_pad()
         self.assertFalse(self.client.visible)
@@ -253,10 +258,16 @@ class PresenterTests(unittest.TestCase):
         self.presenter.set_focus_client("gnome-shell")
         self.presenter.present(candidates=ITEMS)
         anchor = self.client.of(p.SetAnchor)[-1]
-        self.assertEqual(anchor.quality, p.QUALITY_NONE, "上一宿主的 caret 不得用于新焦点")
+        self.assertEqual(
+            anchor.quality, p.QUALITY_NONE, "上一宿主的 caret 不得用于新焦点"
+        )
         n = len(self.client.of(p.SetAnchor))
         self.presenter.set_caret(640, 480, 2, 18)
-        self.assertEqual(len(self.client.of(p.SetAnchor)), n, "H0：本 epoch HUD 后不得用新 caret 升级")
+        self.assertEqual(
+            len(self.client.of(p.SetAnchor)),
+            n,
+            "H0：本 epoch HUD 后不得用新 caret 升级",
+        )
         self.assertEqual(self.client.of(p.SetAnchor)[-1].quality, p.QUALITY_NONE)
 
     def test_caret_before_present_locks_first_anchor(self) -> None:
@@ -290,11 +301,15 @@ class PresenterTests(unittest.TestCase):
         presenter.set_focus_client("gtk3-im:gnome-terminal-server")
         presenter.set_caret_relative(211, 48, 10, 26)
         self.assertEqual(presenter.caret_kind, CARET_RELATIVE)
-        self.assertEqual((presenter._caret.x, presenter._caret.y), (211, 48))
+        caret_rect = presenter._caret
+        assert caret_rect is not None
+        self.assertEqual((caret_rect.x, caret_rect.y), (211, 48))
         # 同一 token 再次 focus in——不得丢弃 caret。
         presenter.set_focus_client("gtk3-im:gnome-terminal-server")
         self.assertEqual(presenter.caret_kind, CARET_RELATIVE)
-        self.assertEqual((presenter._caret.x, presenter._caret.y), (211, 48))
+        caret_rect = presenter._caret
+        assert caret_rect is not None
+        self.assertEqual((caret_rect.x, caret_rect.y), (211, 48))
         # 切到别的 client 才丢弃。
         presenter.set_focus_client("gtk3-im:qoder-cn")
         self.assertEqual(presenter.caret_kind, CARET_NONE)
@@ -435,7 +450,7 @@ class W0WaitTests(unittest.TestCase):
         def cancel(_sid: int) -> None:
             timers.clear()
 
-        origin = {"xy": None}
+        origin: dict[str, tuple[int, int] | None] = {"xy": None}
 
         def resolve(_c: str):
             return origin["xy"]
@@ -590,7 +605,7 @@ class W0WaitTests(unittest.TestCase):
 
     def test_w0_nudge_picks_up_resolver_cache(self) -> None:
         """W0 arm 时 resolver 已有缓存 → nudge 后锁定（模拟 sniff 刚好落盘）。"""
-        origin = {"xy": None}
+        origin: dict[str, tuple[int, int] | None] = {"xy": None}
 
         def resolve(_c: str):
             return origin["xy"]
@@ -671,7 +686,7 @@ class W0WaitTests(unittest.TestCase):
 
     def test_w0_locks_via_caret_fallback_when_origin_rejected(self) -> None:
         """Origin 不可用（如 Wayland 小 frame）时，焦点 SCREEN caret 回退锁锚。"""
-        caret = {"rect": None}
+        caret: dict[str, tuple[int, int, int, int] | None] = {"rect": None}
 
         def resolve_origin(_c: str):
             return None
@@ -709,7 +724,7 @@ class W0WaitTests(unittest.TestCase):
 
     def test_w0_locks_when_origin_arrives_on_refresh_peek(self) -> None:
         """W0 arm idle refresh：缓存空 → 焦点 frame 重读得到主窗 Origin。"""
-        origin = {"xy": None}
+        origin: dict[str, tuple[int, int] | None] = {"xy": None}
         refresh_calls = {"n": 0}
 
         def resolve(_c: str):

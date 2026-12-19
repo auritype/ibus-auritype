@@ -21,7 +21,9 @@ class CandidateWindowHostTests(unittest.TestCase):
         self.host = IBusHostAdapter(self.engine, self.renderer)
 
     def test_show_sets_open_mirror_only(self) -> None:
-        self.assertEqual(self.host.set_candidate_window(True, 10, 20, 2, 18), AURI_SUCCESS)
+        self.assertEqual(
+            self.host.set_candidate_window(True, 10, 20, 2, 18), AURI_SUCCESS
+        )
         self.assertTrue(self.host.is_candidate_popup_open())
         self.assertEqual(self.engine.mock_calls, [])
 

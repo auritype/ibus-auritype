@@ -120,7 +120,9 @@ class UserdictPage(ManagementPage):
         action_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         action_bar.set_hexpand(True)
 
-        self._space_dropdown = Gtk.DropDown.new_from_strings(["拼音", "五笔86", "五笔98"])
+        self._space_dropdown = Gtk.DropDown.new_from_strings(
+            ["拼音", "五笔86", "五笔98"]
+        )
         self._space_dropdown.set_selected(0)
         self._space_dropdown.connect("notify::selected", self._on_code_space_changed)
         action_bar.append(self._space_dropdown)
@@ -231,9 +233,13 @@ class UserdictPage(ManagementPage):
         index = {"pinyin": 0, "wubi86": 1, "wubi98": 2}.get(code_space, 0)
         self._space_dropdown.set_selected(index)
 
-    def _on_code_space_changed(self, dropdown: Gtk.DropDown, _param: GObject.ParamSpec) -> None:
+    def _on_code_space_changed(
+        self, dropdown: Gtk.DropDown, _param: GObject.ParamSpec
+    ) -> None:
         selected = dropdown.get_selected()
-        self._code_space = ("pinyin", "wubi86", "wubi98")[selected if selected < 3 else 0]
+        self._code_space = ("pinyin", "wubi86", "wubi98")[
+            selected if selected < 3 else 0
+        ]
         if self._loaded_once:
             self.reload_words_async()
 

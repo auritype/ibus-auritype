@@ -72,7 +72,7 @@ def _run_xdotool(args: list[str]) -> str | None:
     env = os.environ.copy()
     try:
         out = subprocess.check_output(
-            ["xdotool", *args],
+            ["xdotool", *args],  # noqa: S607 - xdotool 按 PATH 解析，X11 会话既定工具
             env=env,
             stderr=subprocess.DEVNULL,
             timeout=_XDOTOOL_TIMEOUT_S,
@@ -152,7 +152,11 @@ def resolve_im_surface_origin(
         return None
 
     t = time.monotonic() if now is None else now
-    if not bypass_cache and _cache_origin is not None and (t - _cache_mono) <= _ORIGIN_TTL_S:
+    if (
+        not bypass_cache
+        and _cache_origin is not None
+        and (t - _cache_mono) <= _ORIGIN_TTL_S
+    ):
         return _cache_origin
 
     try:

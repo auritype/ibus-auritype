@@ -1,4 +1,7 @@
-ruff
-mypy
-pytest
-pytest-cov
+# Pinned: ruff formatter output drifts between releases (55 files changed
+# formatting between the previous unpinned install and ruff 0.17.8); mypy
+# diagnostics drift too. Bump deliberately, then run `make -C bridge format ci`.
+ruff==0.17.8
+mypy==2.5.0
+pytest==9.1.1
+pytest-cov==7.1.0

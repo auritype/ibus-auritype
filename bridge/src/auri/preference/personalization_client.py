@@ -132,7 +132,9 @@ class PersonalizationPrefsClient:
         return forget_userdict_word(word, self._config_path, code_space=code_space)
 
     def forget_all_words(self, words: list[str], *, code_space: str = "pinyin") -> Path:
-        return forget_all_userdict_words(words, self._config_path, code_space=code_space)
+        return forget_all_userdict_words(
+            words, self._config_path, code_space=code_space
+        )
 
     # ── 段习惯与输入历史（单连接快照；RPC 假死超时直接抛 OSError，绝不伪造空表）──
 

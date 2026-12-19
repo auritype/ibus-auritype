@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Final, Any
 
-from gi.repository import GLib, IBus  # type: ignore[attr-defined]
+from gi.repository import GLib, IBus
 
 from auri.adapters.property.action import PropertyAction
 from auri.abi.types import AURI_MODE_NATIVE
@@ -51,11 +51,7 @@ class IBusPropertyUI:
         self._engine = engine
         schema_getter = getattr(engine, "get_input_schema", None)
         self._schema = schema_getter() if callable(schema_getter) else "pinyin"
-        scheme = (
-            "full"
-            if self._schema == "wubi"
-            else _pinyin_scheme_from_prefs()
-        )
+        scheme = "full" if self._schema == "wubi" else _pinyin_scheme_from_prefs()
         placeholder = panel_status_from_frame(
             AURI_MODE_NATIVE,
             0,
@@ -156,9 +152,7 @@ class IBusPropertyUI:
             ime_engaged=ime_engaged,
             schema=self._schema,
             pinyin_scheme=(
-                "full"
-                if self._schema == "wubi"
-                else _pinyin_scheme_from_prefs()
+                "full" if self._schema == "wubi" else _pinyin_scheme_from_prefs()
             ),
         )
         if paint is None:
@@ -187,8 +181,10 @@ class IBusPropertyUI:
         ):
             logger.debug(
                 "[shift-debug] render: %s→%s (symbol=%s→%s) — update_property",
-                self._prop_status.kind, paint.kind,
-                self._prop_status.symbol, paint.symbol,
+                self._prop_status.kind,
+                paint.kind,
+                self._prop_status.symbol,
+                paint.symbol,
             )
             self._prop_status = paint
 
@@ -206,7 +202,9 @@ class IBusPropertyUI:
 
             self._engine.update_property(self._status_prop)
         else:
-            logger.debug("[shift-debug] render: paint unchanged (%s) — skipping", paint.kind)
+            logger.debug(
+                "[shift-debug] render: paint unchanged (%s) — skipping", paint.kind
+            )
 
         self._sync_width_prop(mode)
 
@@ -218,12 +216,8 @@ class IBusPropertyUI:
         if is_full is None and enabled is None:
             return
 
-        target_is_full = (
-            is_full if is_full is not None else self._prop_is_full_width
-        )
-        target_enabled = (
-            enabled if enabled is not None else self._prop_width_enabled
-        )
+        target_is_full = is_full if is_full is not None else self._prop_is_full_width
+        target_enabled = enabled if enabled is not None else self._prop_width_enabled
 
         if (
             target_is_full == self._prop_is_full_width

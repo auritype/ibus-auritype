@@ -19,7 +19,7 @@ import time
 from contextlib import contextmanager
 from typing import Any, Callable, Iterator
 
-from gi.repository import GLib, IBus  # type: ignore[attr-defined]
+from gi.repository import GLib, IBus
 
 from auri.abi import types as ffi_safe
 from auri.abi.utils import (
@@ -318,7 +318,9 @@ class IBusFrameRenderer:
         if hide is not None:
             get_client().hide_symbol_pad(self._symbol_owner, hide.session_id)
         if restore_candidates and (
-            self._cand_items or self._panel_preedit is not None or any(self._suggestions)
+            self._cand_items
+            or self._panel_preedit is not None
+            or any(self._suggestions)
         ):
             self._mark_panel_dirty()
 
@@ -863,7 +865,9 @@ class IBusFrameRenderer:
         surfaces = int(surfaces or 0)
         panel_spans = self._panel_spans(spans)
         # 续写建议（PANEL_AUX）不是用户在打的拼音。
-        self._composing = bool(pre_text) and not surfaces & AURI_PREEDIT_SURFACE_PANEL_AUX
+        self._composing = (
+            bool(pre_text) and not surfaces & AURI_PREEDIT_SURFACE_PANEL_AUX
+        )
         if pre_text and surfaces == 0:
             logger.warning(
                 "non-empty preedit with surfaces=0; clearing host/panel composition only"

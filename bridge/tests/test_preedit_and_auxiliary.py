@@ -334,9 +334,7 @@ class FrameRendererPreeditAndAuxiliaryTests(unittest.TestCase):
             AURI_PREEDIT_SURFACE_PANEL_COMPOSITION,
         )
         self.assertEqual(
-            resolve_preedit_surfaces(
-                AURI_PREEDIT_KIND_TEXT, AURI_PREEDIT_SURFACE_HOST
-            ),
+            resolve_preedit_surfaces(AURI_PREEDIT_KIND_TEXT, AURI_PREEDIT_SURFACE_HOST),
             AURI_PREEDIT_SURFACE_HOST,
         )
 
@@ -357,9 +355,7 @@ class FrameRendererPreeditAndAuxiliaryTests(unittest.TestCase):
         )
         self.renderer._paint_copied(copied)
         self.engine.show_preedit_text.assert_not_called()
-        self.assertEqual(
-            self.panel.last_show.preedit, panel_proto.Preedit("ni", 2)
-        )
+        self.assertEqual(self.panel.last_show.preedit, panel_proto.Preedit("ni", 2))
         self.engine.hide_preedit_text.assert_called()
 
     def test_frame_spans_forwarded_to_panel_preedit(self) -> None:

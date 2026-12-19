@@ -53,6 +53,8 @@ _W0_ORIGIN_PEEK_MS = 16
 WINDOW_FALLBACK_X = 48
 WINDOW_FALLBACK_Y = 72
 WINDOW_FALLBACK_H = 18
+
+
 def _env_w0_wait_ms() -> int:
     raw = (os.environ.get("AURI_W0_WAIT_MS") or "").strip()
     if not raw:
@@ -171,7 +173,9 @@ class CandidatePresenter:
         self._refresh_surface_origin = refresh_surface_origin
         self._resolve_caret_rect = resolve_caret_rect
         self._invalidate_origin_cache = invalidate_origin_cache
-        self._w0_wait_ms = _env_w0_wait_ms() if w0_wait_ms is None else max(0, int(w0_wait_ms))
+        self._w0_wait_ms = (
+            _env_w0_wait_ms() if w0_wait_ms is None else max(0, int(w0_wait_ms))
+        )
         self._schedule_timeout = schedule_timeout
         self._cancel_timeout = cancel_timeout
         self._focus_client = ""
@@ -449,7 +453,8 @@ class CandidatePresenter:
         client = (self._focus_client or "").strip().lower()
         app_like = bool(client) and client not in ("gnome-shell", "fake", "xim")
         if self._resolve_surface_origin is not None and (
-            self._caret_kind == CARET_RELATIVE or (app_like and self._anchor is not None)
+            self._caret_kind == CARET_RELATIVE
+            or (app_like and self._anchor is not None)
         ):
             return True
         if (
@@ -470,9 +475,11 @@ class CandidatePresenter:
         if self._rel_poll_id is not None or not self._needs_atspi_poll():
             return
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
-            self._rel_poll_id = GLib.timeout_add(RELATIVE_ORIGIN_POLL_MS, self.poll_relative_origin)
+            self._rel_poll_id = GLib.timeout_add(
+                RELATIVE_ORIGIN_POLL_MS, self.poll_relative_origin
+            )
             logger.debug("AT-SPI anchor poll started (%d ms)", RELATIVE_ORIGIN_POLL_MS)
         except Exception:
             logger.exception("failed to start AT-SPI anchor poll")
@@ -482,7 +489,7 @@ class CandidatePresenter:
         if self._rel_poll_id is None:
             return
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             GLib.source_remove(self._rel_poll_id)
         except Exception:
@@ -633,7 +640,11 @@ class CandidatePresenter:
 
         if self._caret_kind == CARET_RELATIVE and self._caret is not None:
             origin = self._anchor_origin
-            if origin is None and self._resolve_surface_origin is not None and probe_atspi:
+            if (
+                origin is None
+                and self._resolve_surface_origin is not None
+                and probe_atspi
+            ):
                 try:
                     origin = self._resolve_surface_origin(self._focus_client)
                 except Exception:
@@ -642,7 +653,9 @@ class CandidatePresenter:
                 if origin is not None:
                     self._anchor_origin = origin
                     self._origin_client = self._focus_client
-            if origin is not None and (self._origin_client or "") == (self._focus_client or ""):
+            if origin is not None and (self._origin_client or "") == (
+                self._focus_client or ""
+            ):
                 x, y, w, h = as_preedit_anchor(
                     origin[0] + self._caret.x,
                     origin[1] + self._caret.y,
@@ -761,7 +774,9 @@ class CandidatePresenter:
             return
         if self._try_window_fallback():
             return
-        kind = {CARET_NONE: "none", CARET_RELATIVE: "relative"}.get(self._caret_kind, "unknown")
+        kind = {CARET_NONE: "none", CARET_RELATIVE: "relative"}.get(
+            self._caret_kind, "unknown"
+        )
         log = logger.debug if self._atspi_misses else logger.info
         log(
             "no root caret for epoch %d (kind=%s); panel uses session HUD (H0)",
@@ -797,7 +812,7 @@ class CandidatePresenter:
                 logger.debug("W0 cancel_timeout failed", exc_info=True)
             return
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             GLib.source_remove(sid)
         except Exception:
@@ -868,12 +883,10 @@ class CandidatePresenter:
             return True
 
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             GLib.idle_add(_idle, priority=GLib.PRIORITY_HIGH_IDLE)
-            self._w0_peek_source_id = int(
-                GLib.timeout_add(_W0_ORIGIN_PEEK_MS, _tick)
-            )
+            self._w0_peek_source_id = int(GLib.timeout_add(_W0_ORIGIN_PEEK_MS, _tick))
         except Exception:
             logger.debug("W0 origin peek schedule unavailable", exc_info=True)
 
@@ -907,7 +920,7 @@ class CandidatePresenter:
             )
             return
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             self._w0_peek_source_id = int(
                 GLib.timeout_add(_W0_ORIGIN_PEEK_MS, self._retry_w0_stage)
@@ -969,7 +982,7 @@ class CandidatePresenter:
             self._w0_source_id = int(self._schedule_timeout(wait_ms, _cb))
             return
         try:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             self._w0_source_id = int(GLib.timeout_add(wait_ms, _cb))
         except Exception:
@@ -996,14 +1009,14 @@ class CandidatePresenter:
         self._w0_source_id = None
         self._finish_w0(timed_out=True)
 
-    def _finish_w0(
-        self, *, timed_out: bool, root: p.Rect | None = None
-    ) -> None:
+    def _finish_w0(self, *, timed_out: bool, root: p.Rect | None = None) -> None:
         if not self._w0_active:
             return
         started = self._w0_started_at
         elapsed_ms = (
-            int(round((time.monotonic() - started) * 1000.0)) if started is not None else -1
+            int(round((time.monotonic() - started) * 1000.0))
+            if started is not None
+            else -1
         )
         self._cancel_w0_timer()
         self._w0_active = False
@@ -1097,7 +1110,9 @@ class CandidatePresenter:
             slots,
         )
 
-        opening = (not self._visible or not self._client.is_owner(self)) and not self._w0_active
+        opening = (
+            not self._visible or not self._client.is_owner(self)
+        ) and not self._w0_active
         if opening:
             self._client.start()
             self._epoch = self._client.new_epoch()

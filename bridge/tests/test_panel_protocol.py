@@ -9,9 +9,7 @@ from pathlib import Path
 
 from auri.panel import protocol as p
 
-GOLDEN = (
-    Path(__file__).resolve().parents[2] / "panel" / "proto" / "tests" / "golden"
-)
+GOLDEN = Path(__file__).resolve().parents[2] / "panel" / "proto" / "tests" / "golden"
 
 CASES: list[tuple[str, p.Msg, int]] = [
     ("hello", p.Hello(1, 4242), 1),
@@ -82,7 +80,9 @@ CASES: list[tuple[str, p.Msg, int]] = [
                 4,
                 dim_from=2,
                 spans=(
-                    p.PreeditSpan(0, len("你好".encode()), p.SPAN_STYLE_UNDERLINE_SOLID),
+                    p.PreeditSpan(
+                        0, len("你好".encode()), p.SPAN_STYLE_UNDERLINE_SOLID
+                    ),
                     p.PreeditSpan(
                         len("你好".encode()),
                         len("你好ni".encode()),
@@ -259,9 +259,7 @@ class ErrorPathTests(unittest.TestCase):
         self.assertIsNone(p.encode(p.Show(1, 1, 0, 0, 1, (big,)), 0))
 
     def test_show_without_aux_badge_byte_decodes_as_none(self) -> None:
-        good = p.encode(
-            p.Show(1, 1, 0, 0, 0, aux="您好", aux_badge=p.BADGE_NEURAL), 1
-        )
+        good = p.encode(p.Show(1, 1, 0, 0, 0, aux="您好", aux_badge=p.BADGE_NEURAL), 1)
         assert good is not None
         payload = good[16:-2]
         frame = good[:8] + len(payload).to_bytes(4, "little") + good[12:16] + payload

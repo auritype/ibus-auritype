@@ -11,9 +11,7 @@ from auri.adapters.input_adapter import IBusInputAdapter, focus_bounce_action
 class FocusBounceActionTests(unittest.TestCase):
     def test_fake_during_pending_leave_is_ignored(self) -> None:
         self.assertEqual(
-            focus_bounce_action(
-                "fake", held_client="gnome-shell", leave_pending=True
-            ),
+            focus_bounce_action("fake", held_client="gnome-shell", leave_pending=True),
             "ignore",
         )
 
@@ -89,8 +87,9 @@ class AdapterFocusBounceTests(unittest.TestCase):
     def test_fake_cancels_leave_and_keeps_client(self) -> None:
         adapter, timers = self._adapter()
         adapter._renderer.symbol_pad_visible = False
-        with patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add), patch(
-            "auri.adapters.input_adapter.GLib.source_remove"
+        with (
+            patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add),
+            patch("auri.adapters.input_adapter.GLib.source_remove"),
         ):
             adapter.focus_out()
             self.assertEqual(len(timers), 1)
@@ -105,8 +104,9 @@ class AdapterFocusBounceTests(unittest.TestCase):
         """Pad 打开时 fake 不得把离开永久取消，否则切应用后面板会僵死。"""
         adapter, timers = self._adapter()
         adapter._renderer.symbol_pad_visible = True
-        with patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add), patch(
-            "auri.adapters.input_adapter.GLib.source_remove"
+        with (
+            patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add),
+            patch("auri.adapters.input_adapter.GLib.source_remove"),
         ):
             adapter.focus_out()
             adapter.focus_in("fake")
@@ -120,8 +120,9 @@ class AdapterFocusBounceTests(unittest.TestCase):
         """假回弹后同一 client 回来：应取消离开，Pad 可继续用。"""
         adapter, timers = self._adapter()
         adapter._renderer.symbol_pad_visible = True
-        with patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add), patch(
-            "auri.adapters.input_adapter.GLib.source_remove"
+        with (
+            patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add),
+            patch("auri.adapters.input_adapter.GLib.source_remove"),
         ):
             adapter.focus_out()
             adapter.focus_in("fake")
@@ -148,8 +149,9 @@ class AdapterFocusBounceTests(unittest.TestCase):
 
     def test_same_client_return_does_not_reset_anchor_client(self) -> None:
         adapter, timers = self._adapter()
-        with patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add), patch(
-            "auri.adapters.input_adapter.GLib.source_remove"
+        with (
+            patch("auri.adapters.input_adapter.GLib.timeout_add", self._timeout_add),
+            patch("auri.adapters.input_adapter.GLib.source_remove"),
         ):
             adapter.focus_out()
             adapter.focus_in("gnome-shell")

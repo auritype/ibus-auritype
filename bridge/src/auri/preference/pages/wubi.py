@@ -59,7 +59,8 @@ class WubiPage(PrefPage):
             ),
             active_id=(
                 self.prefs.wubi_z_behavior
-                if self.prefs.wubi_z_behavior in ("commercial", "repeat", "wildcard", "passthrough")
+                if self.prefs.wubi_z_behavior
+                in ("commercial", "repeat", "wildcard", "passthrough")
                 else "commercial"
             ),
             on_changed=self._on_z_behavior,
@@ -78,7 +79,8 @@ class WubiPage(PrefPage):
             self._select_row.set_active(bool(self.prefs.wubi_select_keys_enabled))
             target_z = (
                 self.prefs.wubi_z_behavior
-                if self.prefs.wubi_z_behavior in ("commercial", "repeat", "wildcard", "passthrough")
+                if self.prefs.wubi_z_behavior
+                in ("commercial", "repeat", "wildcard", "passthrough")
                 else "commercial"
             )
             if target_z in self._z_ids:

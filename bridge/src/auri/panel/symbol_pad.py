@@ -94,7 +94,11 @@ class SymbolPadController:
         self, msg: p.UserSymbolNav, *, frame_id: int | None = None
     ) -> p.ShowSymbolPad | None:
         st = self.state
-        if not st.visible or msg.session_id != st.session_id or msg.frame_id != st.frame_id:
+        if (
+            not st.visible
+            or msg.session_id != st.session_id
+            or msg.frame_id != st.frame_id
+        ):
             logger.debug("drop stale UserSymbolNav")
             return None
         if msg.action == p.SYMBOL_NAV_SELECT_CATEGORY:
@@ -165,15 +169,17 @@ class SymbolPadController:
             return None
         i = max(0, min(st.focus_index, len(st.page_items) - 1))
         return self.select(
-            p.UserSelectSymbol(
-                st.session_id, st.frame_id, p.SYMBOL_SECTION_GRID, i
-            )
+            p.UserSelectSymbol(st.session_id, st.frame_id, p.SYMBOL_SECTION_GRID, i)
         )
 
     def select(self, msg: p.UserSelectSymbol) -> str | None:
         """Resolve selection to surface; record MRU. Caller commits."""
         st = self.state
-        if not st.visible or msg.session_id != st.session_id or msg.frame_id != st.frame_id:
+        if (
+            not st.visible
+            or msg.session_id != st.session_id
+            or msg.frame_id != st.frame_id
+        ):
             logger.debug("drop stale UserSelectSymbol")
             return None
         surface: str | None = None

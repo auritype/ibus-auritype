@@ -13,7 +13,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass
-from typing import Callable, Final, Sequence
+from typing import Any, Callable, Final, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -80,7 +80,7 @@ def _load_atspi():
         import gi
 
         gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi  # type: ignore[attr-defined]
+        from gi.repository import Atspi
 
         Atspi.init()
         _atspi = Atspi
@@ -112,7 +112,7 @@ def list_monitors() -> list[MonitorGeom]:
         import gi
 
         gi.require_version("Gdk", "3.0")
-        from gi.repository import Gdk  # type: ignore[attr-defined]
+        from gi.repository import Gdk
 
         display = Gdk.Display.get_default()
         if display is None:
@@ -189,7 +189,7 @@ def _gdk_pointer() -> tuple[int, int] | None:
         import gi
 
         gi.require_version("Gdk", "3.0")
-        from gi.repository import Gdk  # type: ignore[attr-defined]
+        from gi.repository import Gdk
 
         display = Gdk.Display.get_default()
         if display is None:
@@ -358,12 +358,12 @@ def _pick_toplevel_frame(Atspi, app: object) -> object | None:
     for j in range(min(n_win, 16)):
         try:
             win = app.get_child_at_index(j)  # type: ignore[attr-defined]
-        except Exception:
+        except Exception:  # noqa: S112 - AT-SPI 子节点可能在枚举期间失效，跳过该节点继续枚举
             continue
         if win is None:
             continue
         try:
-            role = (win.get_role_name() or "").lower()  # type: ignore[attr-defined]
+            role = (win.get_role_name() or "").lower()
         except Exception:
             role = ""
         if role not in ("frame", "window", "dialog"):
@@ -473,6 +473,7 @@ def read_frame_origin(acc: object) -> tuple[int, int] | None:
                     frame = larger
     return _origin_from_extents(x, y, w, h, monitors=monitors, pointer=pointer)
 
+
 def _publish(origin: tuple[int, int]) -> None:
     global _cache_hint, _cache_origin
     hint = client_app_hint(_bound_client)
@@ -548,11 +549,13 @@ def _schedule_source(source: object) -> None:
     if _queue_id is not None:
         return
     try:
-        from gi.repository import GLib  # type: ignore[attr-defined]
+        from gi.repository import GLib
 
         _queue_id = int(GLib.idle_add(_flush_source))
     except Exception:
-        logger.debug("AT-SPI idle schedule failed; reading extents inline", exc_info=True)
+        logger.debug(
+            "AT-SPI idle schedule failed; reading extents inline", exc_info=True
+        )
         _flush_source()
 
 
@@ -598,13 +601,13 @@ def _exe_name(pid: int) -> str | None:
 
 def _application_image(source: object) -> str | None:
     try:
-        app = source.get_application()  # type: ignore[attr-defined]
+        app: Any = source.get_application()  # type: ignore[attr-defined]
     except Exception:
         app = None
-    target = app if app is not None else source
+    target: Any = app if app is not None else source
     pid = 0
     try:
-        pid = int(target.get_process_id() or 0)  # type: ignore[attr-defined]
+        pid = int(target.get_process_id() or 0)
     except Exception:
         pid = 0
     if pid > 0:
@@ -612,7 +615,7 @@ def _application_image(source: object) -> str | None:
         if image and image.lower() not in _NOT_AN_APP:
             return image
     try:
-        name = str(target.get_name() or "").strip()  # type: ignore[attr-defined]
+        name = str(target.get_name() or "").strip()
     except Exception:
         name = ""
     if name and name.lower() not in _NOT_AN_APP:
@@ -659,6 +662,7 @@ def _install_focus_listener() -> None:
     if _listener is not None or _atspi is None:
         return
     try:
+
         def _cb(event: object, *_user: object) -> None:
             _on_focus_event(event)
 
@@ -678,7 +682,9 @@ def _frame_is_active(Atspi, acc: object) -> bool:
         return False
     if st is None:
         return False
-    return bool(st.contains(Atspi.StateType.ACTIVE) or st.contains(Atspi.StateType.FOCUSED))
+    return bool(
+        st.contains(Atspi.StateType.ACTIVE) or st.contains(Atspi.StateType.FOCUSED)
+    )
 
 
 def lookup_app_window_origin(client: str) -> tuple[int, int] | None:
@@ -702,7 +708,7 @@ def lookup_app_window_origin(client: str) -> tuple[int, int] | None:
     for i in range(n_apps):
         try:
             app = desktop.get_child_at_index(i)
-        except Exception:
+        except Exception:  # noqa: S112 - AT-SPI 子节点可能在枚举期间失效，跳过该节点继续枚举
             continue
         if app is None:
             continue
@@ -747,7 +753,7 @@ def _schedule_app_sniff() -> None:
         return False
 
     try:
-        from gi.repository import GLib  # type: ignore[attr-defined]
+        from gi.repository import GLib
 
         # 高于默认 idle，尽量赶在首次 present / W0 预算前完成。
         GLib.idle_add(_run, priority=GLib.PRIORITY_HIGH_IDLE)
@@ -756,7 +762,9 @@ def _schedule_app_sniff() -> None:
         _run()
 
 
-def note_focus(client: str, on_origin: Callable[[str, tuple[int, int]], None] | None = None) -> None:
+def note_focus(
+    client: str, on_origin: Callable[[str, tuple[int, int]], None] | None = None
+) -> None:
     """IBus FocusIn：绑定客户端，并在空闲时只读该应用的顶层窗口。
 
     相对 caret 宿主（gtk/xim/qt 等带应用 hint 的 client）一律调度 sniff；
@@ -783,7 +791,9 @@ def note_focus(client: str, on_origin: Callable[[str, tuple[int, int]], None] | 
     _schedule_app_sniff()
 
 
-def peek_cached_origin(client: str, *, now: float | None = None) -> tuple[int, int] | None:
+def peek_cached_origin(
+    client: str, *, now: float | None = None
+) -> tuple[int, int] | None:
     """只读焦点缓存。``now`` 保留给旧调用方，不触发总线。"""
     del now
     return resolve_surface_origin(client)
@@ -803,7 +813,7 @@ def resolve_surface_origin(
 def _source_matches_hint(source: object, hint: str) -> bool:
     """焦点对象是否属于当前 IBus client；防止切应用后误用旧 frame 原点。"""
     try:
-        app = source.get_application()
+        app = source.get_application()  # type: ignore[attr-defined]
     except Exception:
         return True
     if app is None:
@@ -874,9 +884,7 @@ def refresh_focus_origin(client: str) -> tuple[int, int] | None:
     return origin
 
 
-def _looks_like_caret_box(
-    w: int, h: int, monitors: Sequence[MonitorGeom]
-) -> bool:
+def _looks_like_caret_box(w: int, h: int, monitors: Sequence[MonitorGeom]) -> bool:
     """排除整页 document / 小弹层；只要像插入符/字符框的小矩形。"""
     if h <= 0 or w < 0:
         return False
@@ -896,7 +904,7 @@ def _character_caret_extents(Atspi, acc: object) -> tuple[int, int, int, int] | 
     for candidate in (off, max(0, off - 1), 0):
         try:
             rect = acc.get_character_extents(candidate, Atspi.CoordType.SCREEN)  # type: ignore[attr-defined]
-        except Exception:
+        except Exception:  # noqa: S112 - AT-SPI 子节点可能在枚举期间失效，跳过该节点继续枚举
             continue
         if rect is None:
             continue
@@ -935,7 +943,9 @@ def _accept_caret_fallback(
             return None
         return x, y, w, h
     pointer = _pointer_root()
-    gx, gy = globalize_xy(x, y, frame_w=w, frame_h=h, monitors=monitors, pointer=pointer)
+    gx, gy = globalize_xy(
+        x, y, frame_w=w, frame_h=h, monitors=monitors, pointer=pointer
+    )
     if (gx, gy) == (0, 0) and _undersized_frame(w, h, monitors):
         return None
     return gx, gy, w, h

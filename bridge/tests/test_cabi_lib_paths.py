@@ -200,10 +200,11 @@ class RuntimeBootstrapTests(unittest.TestCase):
                 "auri.runtime_bootstrap.SYSTEM_LEXICON_ROOT",
                 str(root),
             ):
-                choice, _ = lexicon_choice(environ={}, auri_dir="/usr/share/auritype/python/auri")
+                choice, _ = lexicon_choice(
+                    environ={}, auri_dir="/usr/share/auritype/python/auri"
+                )
             self.assertEqual(choice.path, str(root))
             self.assertEqual(choice.reason, "system_lexicons")
-
 
     def test_lexicon_root_accepts_wubi_only_data(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -220,8 +221,9 @@ class RuntimeBootstrapTests(unittest.TestCase):
     def test_lexicon_choice_finds_sibling_auritype_data(self) -> None:
         """Dev workspace: lexicons fetched into the sibling auritype-data
         checkout are found without any install or env override."""
-        with tempfile.TemporaryDirectory() as td, mock.patch.dict(
-            os.environ, {}, clear=True
+        with (
+            tempfile.TemporaryDirectory() as td,
+            mock.patch.dict(os.environ, {}, clear=True),
         ):
             ws = Path(td)
             (ws / "libauri").mkdir()
@@ -249,8 +251,7 @@ class RuntimeBootstrapTests(unittest.TestCase):
             )
             drop.mkdir(parents=True)
             (drop / "auritype-dev-cabi.conf").write_text(
-                "[Service]\n"
-                "Environment=AURI_CABI_LIB=/tmp/stale/libauri.so\n"
+                "[Service]\nEnvironment=AURI_CABI_LIB=/tmp/stale/libauri.so\n"
             )
             hits = persisted_artifact_env_dropins(home)
             self.assertEqual(len(hits), 1)

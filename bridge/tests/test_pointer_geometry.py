@@ -18,7 +18,9 @@ class PointerOriginTests(unittest.TestCase):
             self.assertIsNone(pg.infer_surface_origin_from_pointer(652, 325))
 
     def test_parse_xdotool_location(self) -> None:
-        self.assertEqual(pg._parse_mouselocation("X=919\nY=1040\nSCREEN=0\n"), (919, 1040))
+        self.assertEqual(
+            pg._parse_mouselocation("X=919\nY=1040\nSCREEN=0\n"), (919, 1040)
+        )
         self.assertIsNone(pg._parse_mouselocation("X=0\nY=0\nSCREEN=0\n"))
 
 

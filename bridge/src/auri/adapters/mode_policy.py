@@ -12,12 +12,12 @@ from pathlib import Path
 from auri.infra.logger import get_logger
 
 try:
-    from gi.repository import GLib  # type: ignore[attr-defined]
+    from gi.repository import GLib
 except ImportError:
     GLib = None
 
 try:
-    from gi.repository import Gio  # type: ignore[attr-defined]
+    from gi.repository import Gio
 except ImportError:
     Gio = None
 
@@ -35,9 +35,7 @@ _GNOME_SCHEMA = "org.gnome.desktop.input-sources"
 _GNOME_KEY = "per-window"
 
 
-def scope_from_readings(
-    use_global_engine: bool | None, per_window: bool | None
-) -> int:
+def scope_from_readings(use_global_engine: bool | None, per_window: bool | None) -> int:
     """``None`` means that setting could not be read.
 
     Both unreadable stays shared. A per-window desktop, or IBus not using one
@@ -152,7 +150,7 @@ class ModePolicyMonitor:
         for schema in (_IBUS_SCHEMA, _GNOME_SCHEMA):
             try:
                 settings = Gio.Settings.new(schema)
-            except Exception:
+            except Exception:  # noqa: S112 - 本机无此 GSettings schema（如非 GNOME 环境）则跳过
                 continue
             settings.connect("changed", self._on_settings_changed)
             self._settings.append(settings)
@@ -221,6 +219,4 @@ class ModePolicyMonitor:
                     report_presented=changed,
                     replace_projection=changed,
                 )
-                self._properties.render(
-                    contents.mode, getattr(contents, "lock_obs", 0)
-                )
+                self._properties.render(contents.mode, getattr(contents, "lock_obs", 0))

@@ -106,7 +106,9 @@ class UserConfigTests(unittest.TestCase):
             prefs.fuzzy_pairs = ["zh-z"]
             prefs.llm_enabled = True
             prefs.llm_provider = "openai"
-            prefs.llm_api_url, prefs.llm_model = apply_llm_preset("openai")
+            preset = apply_llm_preset("openai")
+            assert preset is not None
+            prefs.llm_api_url, prefs.llm_model = preset
             prefs.continuation_enabled = True
             prefs.continuation_idle_trigger_ms = 450
             prefs.continuation_min_ghost_confidence = 0.75
@@ -302,13 +304,19 @@ class UserConfigTests(unittest.TestCase):
             {provider for provider, *_preset in LLM_PROVIDER_PRESETS},
             "Gemini is not offered in the public beta provider list",
         )
-        url, model = apply_llm_preset("openai")
+        preset = apply_llm_preset("openai")
+        assert preset is not None
+        url, model = preset
         self.assertEqual(url, "https://api.openai.com/v1/chat/completions")
         self.assertEqual(model, "gpt-4o-mini")
-        grok_url, grok_model = apply_llm_preset("grok")
+        grok_preset = apply_llm_preset("grok")
+        assert grok_preset is not None
+        grok_url, grok_model = grok_preset
         self.assertEqual(grok_url, "https://api.x.ai/v1/chat/completions")
         self.assertEqual(grok_model, "grok-4.6")
-        local_url, local_model = apply_llm_preset("local")
+        local_preset = apply_llm_preset("local")
+        assert local_preset is not None
+        local_url, local_model = local_preset
         self.assertIn("127.0.0.1", local_url)
         self.assertEqual(local_model, "llama3")
         self.assertIsNone(apply_llm_preset("custom"))
@@ -1319,7 +1327,6 @@ class TomlAndConcurrencySafetyTests(unittest.TestCase):
             sock_path.unlink(missing_ok=True)
 
 
-
 class WubiConfigTests(unittest.TestCase):
     def test_wubi_section_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1340,6 +1347,7 @@ class WubiConfigTests(unittest.TestCase):
             self.assertEqual(loaded.wubi_z_behavior, "wildcard")
             # input_scheme remains pinyin-only (0/1), never the Wubi variant.
             self.assertIn(loaded.input_scheme, (SCHEME_FULL_PINYIN, SCHEME_SHUANGPIN))
+
 
 if __name__ == "__main__":
     unittest.main()

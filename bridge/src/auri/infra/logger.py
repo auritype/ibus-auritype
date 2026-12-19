@@ -649,7 +649,7 @@ def setup_logger(
 
         # Python 3.12+ supports respect_handler_level.
         # Python 3.11 (Debian 12) does not.
-        listener_kwargs = {}
+        listener_kwargs: dict[str, bool] = {}
         if sys.version_info >= (3, 12):
             listener_kwargs["respect_handler_level"] = True
 

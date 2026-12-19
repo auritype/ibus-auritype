@@ -56,7 +56,9 @@ _stage_override: Callable[..., tuple[int, int, int, int] | None] | None = None
 _restore_override: Callable[[], tuple[int, int, int, int, int] | None] | None = None
 _stage_failed = False
 _restore_failed = False
-_session_bus = None  # 缓存会话总线，避免每次 StageCaret/RestoreLastCaret 都 bus_get_sync
+_session_bus = (
+    None  # 缓存会话总线，避免每次 StageCaret/RestoreLastCaret 都 bus_get_sync
+)
 _enable_timer = 0
 _enable_tries = 0
 _enable_shell_tries = 0
@@ -146,7 +148,7 @@ def _get_session_bus():
         import gi
 
         gi.require_version("Gio", "2.0")
-        from gi.repository import Gio  # type: ignore[attr-defined]
+        from gi.repository import Gio
     except Exception:
         logger.debug("caret root gio unavailable", exc_info=True)
         return None
@@ -174,7 +176,7 @@ def stage_caret(
     if "unittest" in sys.modules:
         return None
     try:
-        from gi.repository import Gio, GLib  # type: ignore[attr-defined]
+        from gi.repository import Gio, GLib
     except Exception:
         logger.debug("stage caret gio unavailable", exc_info=True)
         return None
@@ -198,7 +200,9 @@ def stage_caret(
         _reset_session_bus()
         if not _stage_failed:
             _stage_failed = True
-            logger.info("stage caret call failed; panel keeps waiting for a pushed caret")
+            logger.info(
+                "stage caret call failed; panel keeps waiting for a pushed caret"
+            )
         else:
             logger.debug("stage caret call failed", exc_info=True)
         return None
@@ -239,7 +243,7 @@ def restore_last_caret() -> tuple[int, int, int, int] | None:
     if "unittest" in sys.modules:
         return None
     try:
-        from gi.repository import Gio, GLib  # type: ignore[attr-defined]
+        from gi.repository import Gio, GLib
     except Exception:
         logger.debug("restore last caret gio unavailable", exc_info=True)
         return None
@@ -313,10 +317,9 @@ def _same_listener(a: object, b: object) -> bool:
         return True
     if a is None or b is None:
         return False
-    return (
-        getattr(a, "__self__", None) is getattr(b, "__self__", None)
-        and getattr(a, "__func__", a) is getattr(b, "__func__", b)
-    )
+    return getattr(a, "__self__", None) is getattr(b, "__self__", None) and getattr(
+        a, "__func__", a
+    ) is getattr(b, "__func__", b)
 
 
 def detach(listener: Callable[[], None] | None = None) -> None:
@@ -346,7 +349,7 @@ def ensure_watching() -> None:
         import gi
 
         gi.require_version("Gio", "2.0")
-        from gi.repository import Gio  # type: ignore[attr-defined]
+        from gi.repository import Gio
     except Exception:
         logger.debug("caret root watch unavailable", exc_info=True)
         return
@@ -389,8 +392,8 @@ def ensure_watching() -> None:
 def _refresh_owner(bus) -> None:
     global _owned
     try:
-        from gi.repository import GLib  # type: ignore[attr-defined]
-        from gi.repository import Gio  # type: ignore[attr-defined]
+        from gi.repository import GLib
+        from gi.repository import Gio
 
         owned = bus.call_sync(
             "org.freedesktop.DBus",
@@ -468,7 +471,9 @@ def apply_enabled_extension(settings, uuid: str) -> bool:
     """
     enabled = [str(item) for item in settings.get_strv(ENABLED_EXTENSIONS_KEY)]
     disabled = [str(item) for item in settings.get_strv(DISABLED_EXTENSIONS_KEY)]
-    new_enabled, new_disabled, changed = extension_lists_for_enable(enabled, disabled, uuid)
+    new_enabled, new_disabled, changed = extension_lists_for_enable(
+        enabled, disabled, uuid
+    )
     if not changed:
         return False
     if new_enabled != enabled:
@@ -521,7 +526,7 @@ def extension_installed(home: Path | None = None) -> Path | None:
 
 def _name_owned(bus, name: str) -> bool:
     try:
-        from gi.repository import GLib, Gio  # type: ignore[attr-defined]
+        from gi.repository import GLib, Gio
 
         owned = bus.call_sync(
             "org.freedesktop.DBus",
@@ -542,7 +547,7 @@ def _name_owned(bus, name: str) -> bool:
 
 def _open_shell_settings():
     try:
-        from gi.repository import Gio  # type: ignore[attr-defined]
+        from gi.repository import Gio
 
         source = Gio.SettingsSchemaSource.get_default()
         if source is None or source.lookup(SHELL_SETTINGS_SCHEMA, True) is None:
@@ -583,7 +588,9 @@ def _persist_shell_extension() -> None:
     except Exception:
         if not _persist_logged:
             _persist_logged = True
-            logger.info("could not write org.gnome.shell enabled-extensions", exc_info=True)
+            logger.info(
+                "could not write org.gnome.shell enabled-extensions", exc_info=True
+            )
         return
     _enable_persisted = True
     if changed:
@@ -597,7 +604,7 @@ def _stop_enable_retries() -> None:
     if not timer:
         return
     try:
-        from gi.repository import GLib  # type: ignore[attr-defined]
+        from gi.repository import GLib
 
         GLib.source_remove(timer)
     except Exception:
@@ -638,7 +645,7 @@ def _call_enable_extension(bus) -> None:
     if _enable_inflight or _enable_settled or bus_owned():
         return
     try:
-        from gi.repository import GLib, Gio  # type: ignore[attr-defined]
+        from gi.repository import GLib, Gio
 
         _enable_inflight = True
         bus.call(
@@ -669,7 +676,7 @@ def _arm_enable_retries(bus) -> None:
     global _enable_timer, _shell_watch_armed
     if not _shell_watch_armed:
         try:
-            from gi.repository import Gio  # type: ignore[attr-defined]
+            from gi.repository import Gio
 
             bus.signal_subscribe(
                 "org.freedesktop.DBus",
@@ -686,9 +693,11 @@ def _arm_enable_retries(bus) -> None:
     if _enable_timer or _enable_settled:
         return
     try:
-        from gi.repository import GLib  # type: ignore[attr-defined]
+        from gi.repository import GLib
 
-        _enable_timer = int(GLib.timeout_add(ENABLE_RETRY_MS, _retry_extension_enable, bus))
+        _enable_timer = int(
+            GLib.timeout_add(ENABLE_RETRY_MS, _retry_extension_enable, bus)
+        )
     except Exception:
         logger.debug("extension enable retry was not scheduled", exc_info=True)
 

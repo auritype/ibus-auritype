@@ -21,7 +21,8 @@
 
 from __future__ import annotations
 
-import ctypes, ctypes.util
+import ctypes
+import ctypes.util
 
 import logging
 import os
@@ -103,6 +104,8 @@ def preedit_surfaces_for_kind(kind: int, host_can_set_text: bool = True) -> int:
     if not host_can_set_text:
         surfaces &= ~AURI_PREEDIT_SURFACE_HOST
     return surfaces
+
+
 AURI_CREDENTIAL_NOT_CONFIGURED = 0
 AURI_CREDENTIAL_CONFIGURED = 1
 AURI_CREDENTIAL_LOCKED = 2
@@ -427,7 +430,9 @@ class auri_host_outcome_t(ctypes.Structure):
 # 基线 = v2 首次发布时对应元素结构体的 sizeof，为固定历史常量，不随未来版本变化。
 # 消费者以自身编译期 sizeof 为「期望」；append-only 演进下生产者 MUST 保证 stride >= 基线。
 # 注：`auri_candidate_t` 自 v5 起尾部追加 `reading`（历史尺寸见 AURI_CANDIDATE_V5_SIZE）。
-AURI_CANDIDATE_BASELINE_SIZE = AURI_CANDIDATE_V5_SIZE  # 最旧可接受步长（v5，无 reading）；见 utils._iter_strided
+AURI_CANDIDATE_BASELINE_SIZE = (
+    AURI_CANDIDATE_V5_SIZE  # 最旧可接受步长（v5，无 reading）；见 utils._iter_strided
+)
 AURI_SPAN_BASELINE_SIZE = ctypes.sizeof(auri_span_t)  # v2 freeze
 
 
@@ -1072,7 +1077,7 @@ def py_to_string_view(text: str) -> auri_string_t:
     s.data = ctypes.cast(buf, ctypes.POINTER(ctypes.c_uint8))
     s.len = len(data)
     # keep-alive：把缓冲区挂在结构体实例上，防止 data 指针悬空
-    s._keepalive = buf  # type: ignore[attr-defined]
+    s._keepalive = buf
     return s
 
 

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import logging
 import signal
-from typing import Final,Optional
+from typing import Final, Optional
 
-from gi.repository import GLib, IBus  # type: ignore[attr-defined]
+from gi.repository import GLib, IBus
 
 from auri.infra.identity import APP_NAME, SERVICE_NAME
 from auri.adapters.config_monitor import panel_style_pref
@@ -16,8 +16,6 @@ from auri.panel.client import get_client
 
 
 logger: Final = logging.getLogger(__name__)
-
-
 
 
 class IBusEngineService:
@@ -30,9 +28,7 @@ class IBusEngineService:
             "In queue (Name is already owned by another running process "
             "which does not allow replacement)"
         ),
-        IBus.BusRequestNameReply.EXISTS: (
-            "Name already exists and cannot be replaced"
-        ),
+        IBus.BusRequestNameReply.EXISTS: ("Name already exists and cannot be replaced"),
         IBus.BusRequestNameReply.ALREADY_OWNER: "Already owner (Success)",
     }
 
@@ -203,7 +199,9 @@ class IBusEngineService:
         )
 
         if reply not in success_replies:
-            detail = self._REQUEST_NAME_REPLY_DESC.get(reply, f"Unknown reply code: {reply}")
+            detail = self._REQUEST_NAME_REPLY_DESC.get(
+                reply, f"Unknown reply code: {reply}"
+            )
             error_msg = (
                 f"Failed to acquire D-Bus service name '{target_name}' "
                 f"(code={reply}: {detail}). "
@@ -215,7 +213,7 @@ class IBusEngineService:
 
         # 3. 修复日志中的变量引用
         logger.debug("Successfully claimed D-Bus service name: %s", target_name)
-        
+
     def _on_bus_disconnected(self, _bus: IBus.Bus) -> None:
         """Stop the service when ibus-daemon disconnects."""
 

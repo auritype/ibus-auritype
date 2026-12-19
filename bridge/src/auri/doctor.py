@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 from dataclasses import dataclass
+from typing import cast
 from pathlib import Path
 
 from auri.adapters.caret_root import (
@@ -79,7 +80,7 @@ def current_engine(run=None) -> str:
     if run is None:
         try:
             out = subprocess.run(
-                ["ibus", "engine"],
+                ["ibus", "engine"],  # noqa: S607 - ibus 按 PATH 解析
                 check=False,
                 capture_output=True,
                 text=True,
@@ -123,8 +124,13 @@ def collect(
         probed = selection_owner(display) if display else None
     else:
         probed = owner  # type: ignore[assignment]
-    ext_path = extension_installed() if caret_ext_path is ... else caret_ext_path  # type: ignore[assignment]
-    bus_ok = _caret_bus_has_owner() if caret_bus_owned is None else bool(caret_bus_owned)
+    ext_path: Path | None = cast(
+        "Path | None",
+        extension_installed() if caret_ext_path is ... else caret_ext_path,
+    )
+    bus_ok = (
+        _caret_bus_has_owner() if caret_bus_owned is None else bool(caret_bus_owned)
+    )
     if caret_health is ...:
         health = _caret_health() if bus_ok else None
     else:
@@ -151,7 +157,7 @@ def _caret_bus_has_owner() -> bool:
         import gi
 
         gi.require_version("Gio", "2.0")
-        from gi.repository import GLib, Gio  # type: ignore[attr-defined]
+        from gi.repository import GLib, Gio
 
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
         return bool(
@@ -176,7 +182,7 @@ def _caret_health() -> tuple[bool, bool, bool, str, int, str] | None:
         import gi
 
         gi.require_version("Gio", "2.0")
-        from gi.repository import GLib, Gio  # type: ignore[attr-defined]
+        from gi.repository import GLib, Gio
 
         bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
         reply = bus.call_sync(
@@ -205,8 +211,14 @@ def _caret_health() -> tuple[bool, bool, bool, str, int, str] | None:
 def render(report: XimReport, *, runtime_full: bool = False) -> str:
     session_ok = report.session_type == "wayland"
     engine_ok = report.engine in (PINYIN_ENGINE_NAME, WUBI_ENGINE_NAME)
-    xim_ok = bool(report.owner and report.bridge_pid and report.bridge_sync and report.display)
-    from auri.runtime_bootstrap import format_runtime_report, get_runtime, reset_runtime_snapshot
+    xim_ok = bool(
+        report.owner and report.bridge_pid and report.bridge_sync and report.display
+    )
+    from auri.runtime_bootstrap import (
+        format_runtime_report,
+        get_runtime,
+        reset_runtime_snapshot,
+    )
 
     reset_runtime_snapshot()
     snap = get_runtime(apply_lexicon_env=False)
@@ -221,7 +233,9 @@ def render(report: XimReport, *, runtime_full: bool = False) -> str:
             report.caret_health[0] and report.caret_health[1]
         )
         caret_ok = bool(report.caret_ext_path and report.caret_bus_owned and health_ok)
-        lines.append(f"[{'✓' if caret_ok else '!'}] GNOME Caret Extension ({EXTENSION_UUID}):")
+        lines.append(
+            f"[{'✓' if caret_ok else '!'}] GNOME Caret Extension ({EXTENSION_UUID}):"
+        )
         if report.caret_ext_path:
             lines.append(f"    - Installed: {report.caret_ext_path}")
         else:
@@ -245,7 +259,9 @@ def render(report: XimReport, *, runtime_full: bool = False) -> str:
                 "Shell scans extension directories only at login, so files added during this login still need one log out."
             )
         else:
-            lines.append("    - Quick Fix Available: Run `auri-doctor --repair-gnome-caret`")
+            lines.append(
+                "    - Quick Fix Available: Run `auri-doctor --repair-gnome-caret`"
+            )
     lines.extend(
         [
             f"[{'✓' if xim_ok else '!'}] XWayland Subsystem:",
@@ -276,11 +292,15 @@ def render(report: XimReport, *, runtime_full: bool = False) -> str:
     else:
         lines.append(f"      [✗] Selection '{XIM_SERVERS}' could not be probed")
     if report.bridge_pid:
-        lines.append(f"      [✓] Process 'ibus-x11' is running (pid {report.bridge_pid})")
+        lines.append(
+            f"      [✓] Process 'ibus-x11' is running (pid {report.bridge_pid})"
+        )
     else:
         lines.append("      [✗] Process '/usr/libexec/ibus-x11' is NOT running.")
     if not report.owner or not report.bridge_pid or not report.bridge_sync:
-        lines.append("      -> Action: Java/AWT applications (e.g., IntelliJ IDEA) will fail to type Chinese.")
+        lines.append(
+            "      -> Action: Java/AWT applications (e.g., IntelliJ IDEA) will fail to type Chinese."
+        )
         lines.append("      -> Quick Fix Available: Run `auri-doctor --repair-xim`")
     if not report.daemon_up:
         lines.append("      [✗] ibus-daemon is not running")
@@ -290,7 +310,9 @@ def render(report: XimReport, *, runtime_full: bool = False) -> str:
             text = path.read_text(encoding="utf-8", errors="replace")
             state = "already set" if WL_TOOLKIT_LINE in text else "XWayland"
             lines.append(f"    - {path} ({state})")
-        lines.append(f"    - Optional: `{WL_TOOLKIT_LINE}` via `auri-doctor --enable-jbr-wayland`")
+        lines.append(
+            f"    - Optional: `{WL_TOOLKIT_LINE}` via `auri-doctor --enable-jbr-wayland`"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -330,7 +352,11 @@ def repair_xim(
 ) -> int:
     """启用并启动 ``auritype-xim.service``。系统单元缺失时写入用户目录。"""
     system = SYSTEM_UNIT if system_unit is None else system_unit
-    dest_dir = unit_dir if unit_dir is not None else Path.home() / ".config" / "systemd" / "user"
+    dest_dir = (
+        unit_dir
+        if unit_dir is not None
+        else Path.home() / ".config" / "systemd" / "user"
+    )
     if unit_dir is None:
         env_dir = Path.home() / ".config" / "environment.d"
         env_dir.mkdir(parents=True, exist_ok=True)
@@ -442,7 +468,7 @@ def repair_gnome_caret(
 
 def _enable_gnome_extension(uuid: str) -> bool:
     proc = subprocess.run(
-        ["gnome-extensions", "enable", uuid],
+        ["gnome-extensions", "enable", uuid],  # noqa: S607 - gnome-extensions 按 PATH 解析
         check=False,
         capture_output=True,
         text=True,
@@ -451,7 +477,7 @@ def _enable_gnome_extension(uuid: str) -> bool:
 
 
 def _systemctl(args: list[str]) -> int:
-    proc = subprocess.run(["systemctl", "--user", *args], check=False)
+    proc = subprocess.run(["systemctl", "--user", *args], check=False)  # noqa: S607 - systemctl 按 PATH 解析
     return proc.returncode
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from gi.repository import IBus  # type: ignore[attr-defined]
+from gi.repository import IBus
 
 from auri.abi.types import AURI_MOD_ALT, AURI_MOD_CONTROL, AURI_MOD_SHIFT
 from auri.adapters.input_adapter import IBusInputAdapter
@@ -19,7 +19,9 @@ RELEASE = int(IBus.ModifierType.RELEASE_MASK)
 
 def test_hotkey_matches_exact_modifiers() -> None:
     assert hotkey_matches("ctrl+semicolon", SEMICOLON, AURI_MOD_CONTROL)
-    assert not hotkey_matches("ctrl+semicolon", SEMICOLON, AURI_MOD_CONTROL | AURI_MOD_ALT)
+    assert not hotkey_matches(
+        "ctrl+semicolon", SEMICOLON, AURI_MOD_CONTROL | AURI_MOD_ALT
+    )
     assert not hotkey_matches("ctrl+semicolon", SEMICOLON, 0)
     assert hotkey_matches("ctrl+shift+e", ord("E"), AURI_MOD_CONTROL | AURI_MOD_SHIFT)
     assert hotkey_matches("ctrl+period", 0xFFAE, AURI_MOD_CONTROL)
@@ -29,7 +31,7 @@ def test_hotkey_matches_exact_modifiers() -> None:
 
 def test_pad_does_not_open_while_composing() -> None:
     renderer, engine = _renderer()
-    renderer.open_symbol_pad = Mock(return_value=True)
+    renderer.open_symbol_pad = Mock(return_value=True)  # type: ignore[method-assign]
 
     renderer.apply_input_frame(_Frame(preedit="nihao"))
     assert renderer.composing
@@ -52,7 +54,7 @@ def test_clause_residual_still_counts_as_composing() -> None:
 
 def test_pad_does_not_open_in_password_fields() -> None:
     renderer, _engine = _renderer()
-    renderer.open_symbol_pad = Mock(return_value=True)
+    renderer.open_symbol_pad = Mock(return_value=True)  # type: ignore[method-assign]
     renderer.set_secret_input(True)
     assert not renderer.request_symbol_pad()
     renderer.set_secret_input(False)
@@ -130,9 +132,13 @@ def test_open_rolls_back_when_panel_fails_to_start(monkeypatch) -> None:
     monkeypatch.setattr(
         symbol_catalog,
         "get_catalog",
-        lambda: MagicMock(browse=MagicMock(return_value=[]), count=MagicMock(return_value=0)),
+        lambda: MagicMock(
+            browse=MagicMock(return_value=[]), count=MagicMock(return_value=0)
+        ),
     )
-    monkeypatch.setattr(symbol_catalog, "get_recent", lambda: MagicMock(list=MagicMock(return_value=[])))
+    monkeypatch.setattr(
+        symbol_catalog, "get_recent", lambda: MagicMock(list=MagicMock(return_value=[]))
+    )
     client = MagicMock()
     client.start.return_value = False
     client.next_frame_id.return_value = 42
@@ -158,7 +164,9 @@ def test_open_uses_process_wide_frame_ids(monkeypatch) -> None:
             group_spans=MagicMock(return_value=[]),
         ),
     )
-    monkeypatch.setattr(symbol_catalog, "get_recent", lambda: MagicMock(list=MagicMock(return_value=[])))
+    monkeypatch.setattr(
+        symbol_catalog, "get_recent", lambda: MagicMock(list=MagicMock(return_value=[]))
+    )
     client = MagicMock()
     client.start.return_value = True
     client.next_frame_id.side_effect = [100, 101]

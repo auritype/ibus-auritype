@@ -96,14 +96,18 @@ def test_emoji_opens_on_faces_with_group_jumps(monkeypatch, tmp_path: Path) -> N
     assert labels[0] == "笑脸" and "旗帜" in labels
     animals = next(g for g in show.groups if g.label == "动物")
     jump = ctl.navigate(
-        p.UserSymbolNav(show.session_id, show.frame_id, p.SYMBOL_NAV_SELECT_PAGE, page=animals.page)
+        p.UserSymbolNav(
+            show.session_id, show.frame_id, p.SYMBOL_NAV_SELECT_PAGE, page=animals.page
+        )
     )
     assert jump is not None and jump.page == animals.page
     # Every page belongs to one group, so the jump lands on the group's first glyph.
     assert jump.page_items[0] == "🐵"
 
 
-def test_recent_updates_live_but_same_top_keeps_frame(monkeypatch, tmp_path: Path) -> None:
+def test_recent_updates_live_but_same_top_keeps_frame(
+    monkeypatch, tmp_path: Path
+) -> None:
     ctl = _fresh_controller(monkeypatch, tmp_path)
     show = ctl.open()
     assert show is not None and show.recent == ()
@@ -159,14 +163,27 @@ def test_reopen_returns_to_last_category_and_page(monkeypatch, tmp_path: Path) -
     assert show is not None and show.page == 1
     math = ctl.navigate(
         p.UserSymbolNav(
-            show.session_id, show.frame_id, p.SYMBOL_NAV_SELECT_CATEGORY, category_id=CAT_MATH
+            show.session_id,
+            show.frame_id,
+            p.SYMBOL_NAV_SELECT_CATEGORY,
+            category_id=CAT_MATH,
         )
     )
     assert math is not None and math.page == 0
-    assert [g.label for g in math.groups] == ["算术", "关系", "集合", "分析", "几何", "数集"]
+    assert [g.label for g in math.groups] == [
+        "算术",
+        "关系",
+        "集合",
+        "分析",
+        "几何",
+        "数集",
+    ]
     back = ctl.navigate(
         p.UserSymbolNav(
-            math.session_id, math.frame_id, p.SYMBOL_NAV_SELECT_CATEGORY, category_id=CAT_EMOJI
+            math.session_id,
+            math.frame_id,
+            p.SYMBOL_NAV_SELECT_CATEGORY,
+            category_id=CAT_EMOJI,
         )
     )
     assert back is not None and back.page == 1
@@ -210,4 +227,3 @@ def test_all_sixteen_categories_are_complete_pure_and_grouped() -> None:
 
     kaomoji_total, _ = cat.browse(CAT_KAOMOJI, 0, 1)
     assert kaomoji_total >= 100
-

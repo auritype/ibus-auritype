@@ -160,11 +160,7 @@ class ResolvedRuntime:
 
     def compact_line(self) -> str:
         ignored = ",".join(self.ignored) if self.ignored else "-"
-        missing = (
-            missing_lexicon_spaces(self.lexicon.path)
-            if self.lexicon.path
-            else ()
-        )
+        missing = missing_lexicon_spaces(self.lexicon.path) if self.lexicon.path else ()
         suffix = f" missing={','.join(missing)}" if missing else ""
         return (
             f"mode={self.mode.value} "
@@ -463,16 +459,18 @@ def lexicon_choice(
     if src:
         dev = os.path.join(src, "data", "lexicons")
         if is_lexicon_root(dev):
-            return PathChoice(dev, "workspace_lexicons"), mutations
+            return PathChoice(dev, "workspace_lexicons"), tuple(mutations)
     if root:
         data_src = _data_src(root)
         if data_src:
             sibling = os.path.join(data_src, "lexicons")
             if is_lexicon_root(sibling):
-                return PathChoice(sibling, "sibling_auritype_data_lexicons"), mutations
+                return PathChoice(sibling, "sibling_auritype_data_lexicons"), tuple(
+                    mutations
+                )
     if is_lexicon_root(SYSTEM_LEXICON_ROOT):
-        return PathChoice(SYSTEM_LEXICON_ROOT, "system_lexicons"), mutations
-    return PathChoice(None, "lexicon_unresolved"), mutations
+        return PathChoice(SYSTEM_LEXICON_ROOT, "system_lexicons"), tuple(mutations)
+    return PathChoice(None, "lexicon_unresolved"), tuple(mutations)
 
 
 def config_choices(environ: Mapping[str, str]) -> tuple[PathChoice, PathChoice]:
@@ -562,6 +560,7 @@ def persisted_artifact_env_dropins(
                     break
     return tuple(hits)
 
+
 def _anomalies(
     *,
     mode: RuntimeMode,
@@ -586,7 +585,11 @@ def _anomalies(
             notes.append("installed_AURI_LEXICON_ROOT_override")
         if _is_truthy_debug(_env(environ, "AURI_DEBUG")):
             notes.append("installed_AURI_DEBUG_on")
-        if lib.path and SYSTEM_LIB_DIR_HINT not in lib.path and lib.reason != "AURI_CABI_LIB":
+        if (
+            lib.path
+            and SYSTEM_LIB_DIR_HINT not in lib.path
+            and lib.reason != "AURI_CABI_LIB"
+        ):
             # 非 /usr/lib* 却非显式 override：少见，记一笔
             if not lib.path.startswith("/usr/lib"):
                 notes.append("installed_lib_not_under_usr_lib")
@@ -594,6 +597,7 @@ def _anomalies(
         notes.append("persisted_artifact_env_dropin")
     _ = panel, lexicon  # reserved for future anomaly rules
     return tuple(notes)
+
 
 def resolve_runtime(
     *,
@@ -606,7 +610,9 @@ def resolve_runtime(
     auri_dir = auri_package_dir(anchor_file or __file__)
     mode = detect_mode(anchor_file=anchor_file or __file__)
 
-    lib_cands, ignored_lib = libauri_candidates(mode=mode, environ=env, auri_dir=auri_dir)
+    lib_cands, ignored_lib = libauri_candidates(
+        mode=mode, environ=env, auri_dir=auri_dir
+    )
     lib = pick_existing(lib_cands)
     panel, ignored_panel = panel_choice(mode=mode, environ=env, auri_dir=auri_dir)
     lexicon, mut_lex = lexicon_choice(environ=env, auri_dir=auri_dir)
@@ -619,7 +625,9 @@ def resolve_runtime(
         # 仅 setdefault，供后续 Rust/C-ABI 读取；记入 mutations
         if environ is None:
             os.environ.setdefault("AURI_LEXICON_ROOT", lexicon.path)
-        mutations.append(f"setdefault AURI_LEXICON_ROOT={lexicon.path} ({lexicon.reason})")
+        mutations.append(
+            f"setdefault AURI_LEXICON_ROOT={lexicon.path} ({lexicon.reason})"
+        )
 
     anomalies = _anomalies(
         mode=mode,
@@ -706,7 +714,9 @@ def log_runtime_bootstrap(
     lg.debug("auri.runtime: ok mode=installed")
 
 
-def format_runtime_report(snap: ResolvedRuntime | None = None, *, full: bool = True) -> str:
+def format_runtime_report(
+    snap: ResolvedRuntime | None = None, *, full: bool = True
+) -> str:
     """doctor / 排障用文本。``full=False`` 时仅一行摘要。"""
     snap = snap or get_runtime(apply_lexicon_env=False)
     if not full:
@@ -759,7 +769,9 @@ def registry_by_name() -> dict[str, EnvVarSpec]:
     return {s.name: s for s in ENV_REGISTRY}
 
 
-def iter_set_registered(environ: Mapping[str, str] | None = None) -> Iterable[tuple[EnvVarSpec, str]]:
+def iter_set_registered(
+    environ: Mapping[str, str] | None = None,
+) -> Iterable[tuple[EnvVarSpec, str]]:
     env = os.environ if environ is None else environ
     for spec in ENV_REGISTRY:
         if spec.name in env:

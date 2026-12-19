@@ -120,13 +120,26 @@ def selection_owner(display: str, xmodifiers: str | None = None) -> int | None:
     lib.xcb_connection_has_error.argtypes = [ctypes.c_void_p]
     lib.xcb_connection_has_error.restype = ctypes.c_int
     lib.xcb_disconnect.argtypes = [ctypes.c_void_p]
-    lib.xcb_intern_atom.argtypes = [ctypes.c_void_p, ctypes.c_uint8, ctypes.c_uint16, ctypes.c_char_p]
+    lib.xcb_intern_atom.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_uint8,
+        ctypes.c_uint16,
+        ctypes.c_char_p,
+    ]
     lib.xcb_intern_atom.restype = ctypes.c_uint
-    lib.xcb_intern_atom_reply.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+    lib.xcb_intern_atom_reply.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_uint,
+        ctypes.c_void_p,
+    ]
     lib.xcb_intern_atom_reply.restype = ctypes.POINTER(_InternAtomReply)
     lib.xcb_get_selection_owner.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     lib.xcb_get_selection_owner.restype = ctypes.c_uint
-    lib.xcb_get_selection_owner_reply.argtypes = [ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p]
+    lib.xcb_get_selection_owner_reply.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_uint,
+        ctypes.c_void_p,
+    ]
     lib.xcb_get_selection_owner_reply.restype = ctypes.POINTER(_SelectionOwnerReply)
     libc.free.argtypes = [ctypes.c_void_p]
 
@@ -137,6 +150,7 @@ def selection_owner(display: str, xmodifiers: str | None = None) -> int | None:
             lib.xcb_disconnect(conn)
         logger.warning("X connection to %s failed", display)
         return None
+
     def owner_of(selection: str) -> int:
         encoded = selection.encode("ascii")
         cookie = lib.xcb_intern_atom(conn, 1, len(encoded), encoded)
@@ -165,7 +179,9 @@ def selection_owner(display: str, xmodifiers: str | None = None) -> int | None:
     return owner
 
 
-def decide(display: str | None, owner: int | None, daemon_up: bool, x11_path: str | None) -> str:
+def decide(
+    display: str | None, owner: int | None, daemon_up: bool, x11_path: str | None
+) -> str:
     """一次健康检查的动作：``exit`` / ``wait`` / ``spawn``。"""
     if not display:
         return "exit"
@@ -184,17 +200,19 @@ def publish_im_modules(env: dict[str, str] | None = None) -> None:
     base.setdefault("GTK_IM_MODULE", "ibus")
     base.setdefault("QT_IM_MODULE", "ibus")
     base[SYNC_ENV] = "1"
+    # systemctl 按 PATH 解析
+    cmd = [
+        "systemctl",
+        "--user",
+        "import-environment",
+        "XMODIFIERS",
+        "GTK_IM_MODULE",
+        "QT_IM_MODULE",
+        SYNC_ENV,
+    ]
     try:
         subprocess.run(
-            [
-                "systemctl",
-                "--user",
-                "import-environment",
-                "XMODIFIERS",
-                "GTK_IM_MODULE",
-                "QT_IM_MODULE",
-                SYNC_ENV,
-            ],
+            cmd,
             env=base,
             check=False,
             stdout=subprocess.DEVNULL,

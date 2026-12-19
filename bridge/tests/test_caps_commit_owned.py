@@ -10,21 +10,22 @@
 from __future__ import annotations
 
 import unittest
+from typing import Any
 from unittest.mock import MagicMock
 
 from auri.adapters.input_adapter import CAPS_LOCK_KEYVAL, IBusInputAdapter
 
 
-def _adapter() -> IBusInputAdapter:
-    adapter = IBusInputAdapter.__new__(IBusInputAdapter)
+def _adapter() -> Any:
+    adapter: Any = IBusInputAdapter.__new__(IBusInputAdapter)
     adapter._engine = MagicMock()
     adapter._caps_commit_forward_armed = False
-    adapter._scheduled: list[tuple[int, int, int]] = []
+    adapter._scheduled = []
 
     def _schedule(keyval: int, keycode: int, state: int) -> None:
         adapter._scheduled.append((keyval, keycode, state))
 
-    adapter._schedule_caps_forward = _schedule  # type: ignore[method-assign]
+    adapter._schedule_caps_forward = _schedule
     return adapter
 
 

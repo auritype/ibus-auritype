@@ -7,10 +7,20 @@ import unittest
 from pathlib import Path
 
 PROPERTY_UI = (
-    Path(__file__).resolve().parents[1] / "src" / "auri" / "adapters" / "property" / "ui.py"
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "auri"
+    / "adapters"
+    / "property"
+    / "ui.py"
 )
 ACTION = (
-    Path(__file__).resolve().parents[1] / "src" / "auri" / "adapters" / "property" / "action.py"
+    Path(__file__).resolve().parents[1]
+    / "src"
+    / "auri"
+    / "adapters"
+    / "property"
+    / "action.py"
 )
 CONTROLLER = Path(__file__).resolve().parents[1] / "src" / "auri" / "controller.py"
 SESSION = Path(__file__).resolve().parents[1] / "src" / "auri" / "domain" / "session.py"

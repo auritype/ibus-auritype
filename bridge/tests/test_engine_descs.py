@@ -17,15 +17,16 @@ from auri.infra.identity import PINYIN_ENGINE_NAME, WUBI_ENGINE_NAME
 class EngineRegistryTests(unittest.TestCase):
     def test_two_engines_are_registered(self) -> None:
         descs = list_engine_descs()
-        self.assertEqual([d.name for d in descs], [PINYIN_ENGINE_NAME, WUBI_ENGINE_NAME])
+        self.assertEqual(
+            [d.name for d in descs], [PINYIN_ENGINE_NAME, WUBI_ENGINE_NAME]
+        )
         self.assertIs(descs[0].engine_class, AuriPinyinEngine)
         self.assertIs(descs[1].engine_class, AuriWubiEngine)
 
     def test_engine_schemas(self) -> None:
-        self.assertEqual(AuriPinyinEngine.get_input_schema(None), "pinyin")
-        self.assertEqual(AuriWubiEngine.get_input_schema(None), "wubi")
+        self.assertEqual(AuriPinyinEngine.get_input_schema(None), "pinyin")  # type: ignore[arg-type]  # 无实例调用：子类仅返回常量描述
+        self.assertEqual(AuriWubiEngine.get_input_schema(None), "wubi")  # type: ignore[arg-type]
         self.assertEqual(AuriWubiEngine.__gtype_name__, "AuriWubiEngine")
-
 
     def test_page_argument_is_removed_before_gio(self) -> None:
         self.assertEqual(

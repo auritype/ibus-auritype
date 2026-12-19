@@ -6,7 +6,7 @@ import gettext
 import locale
 import sys
 from auri.infra.identity import TEXT_DOMAIN  # noqa: F401
-import gi  # type: ignore
+import gi
 
 # 1. 动态库版本锁定：必须在模块最顶层执行，保证任何后续导入前生效
 gi.require_version("IBus", "1.0")

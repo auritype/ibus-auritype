@@ -20,7 +20,9 @@ _HEADER = struct.Struct("<IHHII")
 COORD_LOGICAL = 0
 COORD_X11_ROOT = 1
 
-QUALITY_COMPOSITION = 0  # FirstLockedAnchor（历史枚举名 Composition；见 panel-protocol）
+QUALITY_COMPOSITION = (
+    0  # FirstLockedAnchor（历史枚举名 Composition；见 panel-protocol）
+)
 QUALITY_CARET = 1
 QUALITY_NONE = 2
 QUALITY_WINDOW = 3  # 焦点窗口内的降级点；不是组合锁，可被一次 quality=0 替换
@@ -384,7 +386,9 @@ _TYPE_CODES: dict[type, int] = {
 
 
 def _suggestions_present(suggestions: tuple[str | None, ...] | None) -> bool:
-    return bool(suggestions) and any(s is not None for s in suggestions)
+    if not suggestions:
+        return False
+    return any(s is not None for s in suggestions)
 
 
 def _normalize_suggestions(
@@ -496,7 +500,9 @@ def _encode_payload(msg: Msg, w: _Writer) -> None:
         s = msg.style
         w.list_str(s.families)
         w.list_str(s.fallback)
-        w.pack("fHBff", s.size, s.weight, int(s.italic), s.line_height, s.letter_spacing)
+        w.pack(
+            "fHBff", s.size, s.weight, int(s.italic), s.line_height, s.letter_spacing
+        )
         w.opt(s.color is not None)
         if s.color is not None:
             w.pack("I", s.color)
@@ -504,7 +510,15 @@ def _encode_payload(msg: Msg, w: _Writer) -> None:
     elif isinstance(msg, SetAnchor):
         r = msg.rect
         w.pack(
-            "QiiiifBB", msg.epoch, r.x, r.y, r.w, r.h, msg.scale, msg.coord_space, msg.quality
+            "QiiiifBB",
+            msg.epoch,
+            r.x,
+            r.y,
+            r.w,
+            r.h,
+            msg.scale,
+            msg.coord_space,
+            msg.quality,
         )
     elif isinstance(msg, Show):
         w.pack(
@@ -536,9 +550,7 @@ def _encode_payload(msg: Msg, w: _Writer) -> None:
             spans = tuple(pre.spans or ())
             hint = pre.hint
             if pre.dim_from is not None or spans or hint:
-                dim = (
-                    DIM_FROM_NONE if pre.dim_from is None else int(pre.dim_from)
-                )
+                dim = DIM_FROM_NONE if pre.dim_from is None else int(pre.dim_from)
                 w.pack("I", dim)
                 if spans or hint or _suggestions_present(msg.suggestions):
                     w.pack("I", len(spans))
@@ -575,11 +587,11 @@ def _encode_payload(msg: Msg, w: _Writer) -> None:
             w.pack("H", tab.id)
             w.str_(tab.label)
         w.pack("I", len(msg.recent))
-        for s in msg.recent:
-            w.str_(s)
+        for text in msg.recent:
+            w.str_(text)
         w.pack("I", len(msg.page_items))
-        for s in msg.page_items:
-            w.str_(s)
+        for text in msg.page_items:
+            w.str_(text)
         w.pack("II", msg.page, msg.page_count)
         w.pack("I", len(msg.groups))
         for g in msg.groups:
@@ -768,7 +780,9 @@ def _decode_payload(type_code: int, r: _Reader) -> Msg:
         return HideSymbolPad(r.unpack("Q"))
     if type_code == 0x0101:
         ver = r.unpack("H")
-        return HelloAck(ver, r.enum("B", range(3), "renderer"), r.enum("B", range(3), "surface"))
+        return HelloAck(
+            ver, r.enum("B", range(3), "renderer"), r.enum("B", range(3), "surface")
+        )
     if type_code == 0x0102:
         return Ack(*r.unpack("QII"))
     if type_code == 0x0103:

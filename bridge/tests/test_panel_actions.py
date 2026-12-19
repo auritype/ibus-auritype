@@ -11,7 +11,7 @@ def test_panel_actions_request_symbol_pad_and_preferences() -> None:
     renderer = Mock()
     renderer.request_symbol_pad = Mock(return_value=True)
     controller._renderer = renderer
-    controller._open_preferences = Mock()
+    controller._open_preferences = Mock()  # type: ignore[method-assign]
 
     controller._execute_panel_action(ACTION_OPEN_EMOJI)
     controller._execute_panel_action(ACTION_OPEN_PREFERENCES)

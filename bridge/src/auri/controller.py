@@ -9,7 +9,7 @@ import sys
 import threading
 import weakref
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable
 
 from auri.adapters.config_monitor import IBusConfigMonitor
 from auri.adapters.mode_policy import ModePolicyMonitor
@@ -25,7 +25,7 @@ from auri.domain.protocols import EngineInputPort, RuntimeHostPort
 from auri.panel.protocol import ACTION_OPEN_EMOJI, ACTION_OPEN_PREFERENCES
 
 if TYPE_CHECKING:
-    from gi.repository import IBus  # type: ignore[attr-defined]
+    from gi.repository import IBus
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ class EngineController(EngineInputPort, RuntimeHostPort):
         frontend_id: int,
     ) -> None:
         # 1. 采用弱引用持有宿主外设，彻底杜绝与 Engine 的循环强引用
-        self._engine_ref = weakref.ref(engine)
+        self._engine_ref: Callable[[], Any] = weakref.ref(engine)
         self._frontend_id = frontend_id
 
         # 2. Host 端口与 Renderer
@@ -239,7 +239,7 @@ class EngineController(EngineInputPort, RuntimeHostPort):
         elif action == PropertyAction.OPEN_PREFERENCES:
             self._open_preferences()
         elif action == PropertyAction.OPEN_SYMBOL_PAD:
-            from gi.repository import GLib  # type: ignore[attr-defined]
+            from gi.repository import GLib
 
             # 托盘菜单收起、焦点回到应用之后再开，免得随后的 FocusOut 立刻把面板关掉。
             GLib.timeout_add(TRAY_OPEN_DELAY_MS, self._open_symbol_pad_from_tray)

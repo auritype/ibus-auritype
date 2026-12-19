@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gi.repository import IBus  # type: ignore[attr-defined]
+from gi.repository import IBus
 
 from auri.abi import types as ffi_safe
 from auri.abi.types import (
@@ -55,7 +55,8 @@ def is_secret_purpose(purpose: int) -> bool:
     purpose_enum = getattr(IBus, "InputPurpose", None)
     names = (("PASSWORD", 8), ("PIN", 9))
     return any(
-        purpose == (int(getattr(purpose_enum, n, v)) if purpose_enum else v) for n, v in names
+        purpose == (int(getattr(purpose_enum, n, v)) if purpose_enum else v)
+        for n, v in names
     )
 
 

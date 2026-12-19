@@ -16,9 +16,11 @@ import time
 import unittest
 from pathlib import Path
 
-from gi.repository import GLib  # type: ignore[attr-defined]
+from gi.repository import GLib
 
 from auri.panel import protocol as p
+from typing import Any
+
 from auri.panel.client import PanelClient
 
 try:
@@ -35,7 +37,12 @@ def _panel_binary() -> str | None:
     roots = [os.environ.get("CARGO_TARGET_DIR")]
     roots.append(str(Path(__file__).resolve().parents[2] / "panel" / "target"))
     candidates = [os.environ.get("AURITYPE_PANEL_BIN")]
-    candidates += [str(Path(r) / prof / "auritype-panel") for r in roots if r for prof in ("debug", "release")]
+    candidates += [
+        str(Path(r) / prof / "auritype-panel")
+        for r in roots
+        if r
+        for prof in ("debug", "release")
+    ]
     for c in candidates:
         if c and os.access(c, os.X_OK):
             return c
@@ -85,25 +92,53 @@ class PanelE2ETests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        num = next(n for n in range(90, 200) if not Path(f"/tmp/.X11-unix/X{n}").exists())
+        num = next(
+            n for n in range(90, 200) if not Path(f"/tmp/.X11-unix/X{n}").exists()
+        )
         display = f":{num}"
         w = DP[0] + DP[2]
         cls.xvfb = subprocess.Popen(
-            ["Xvfb", display, "-screen", "0", f"{w}x1080x24", "-nolisten", "tcp", "-noreset"],
+            [
+                "Xvfb",
+                display,
+                "-screen",
+                "0",
+                f"{w}x1080x24",
+                "-nolisten",
+                "tcp",
+                "-noreset",
+            ],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         deadline = time.monotonic() + 5
-        while not Path(f"/tmp/.X11-unix/X{num}").exists() and time.monotonic() < deadline:
+        while (
+            not Path(f"/tmp/.X11-unix/X{num}").exists() and time.monotonic() < deadline
+        ):
             time.sleep(0.05)
         cls.saved_display = os.environ.get("DISPLAY")
         os.environ["DISPLAY"] = display
         # 唯一输出归主屏，避免 RandR 自动生成覆盖整个根窗口的显示器。
         _x("xrandr", "--setmonitor", "*HDMI-1", "1920/508x1080/286+0+0", "screen")
         _x("xrandr", "--setmonitor", "DP-1", "1366/361x768/203+1920+232", "none")
-        _x("xprop", "-root", "-f", "_NET_WORKAREA", "32c", "-set", "_NET_WORKAREA", f"0,0,{w},1048")
         _x(
-            "xprop", "-root", "-f", "_GTK_WORKAREAS_D0", "32c", "-set", "_GTK_WORKAREAS_D0",
+            "xprop",
+            "-root",
+            "-f",
+            "_NET_WORKAREA",
+            "32c",
+            "-set",
+            "_NET_WORKAREA",
+            f"0,0,{w},1048",
+        )
+        _x(
+            "xprop",
+            "-root",
+            "-f",
+            "_GTK_WORKAREAS_D0",
+            "32c",
+            "-set",
+            "_GTK_WORKAREAS_D0",
             "1920,232,1366,768,0,32,1920,1048",
         )
 
@@ -120,9 +155,11 @@ class PanelE2ETests(unittest.TestCase):
     def setUp(self) -> None:
         assert PANEL is not None
         self.client = PanelClient(PANEL)
-        self.listener = _Listener()
+        self.listener: Any = _Listener()
         self.assertTrue(self.client.start())
-        self.assertTrue(pump(lambda: self.client.surface is not None), "HelloAck 未到达")
+        self.assertTrue(
+            pump(lambda: self.client.surface is not None), "HelloAck 未到达"
+        )
         self.epoch = 0
 
     def tearDown(self) -> None:
@@ -156,7 +193,9 @@ class PanelE2ETests(unittest.TestCase):
         if new_cycle:
             self.epoch = self.client.new_epoch()
         self.client.set_anchor(
-            p.SetAnchor(self.epoch, p.Rect(x, y, w, h), 1.0, space, p.QUALITY_COMPOSITION)
+            p.SetAnchor(
+                self.epoch, p.Rect(x, y, w, h), 1.0, space, p.QUALITY_COMPOSITION
+            )
         )
         show = p.Show(
             frame_id=self.client.next_frame_id(),
@@ -164,9 +203,7 @@ class PanelE2ETests(unittest.TestCase):
             highlight=highlight,
             page=0,
             page_count=2,
-            candidates=tuple(
-                p.Candidate(str(i + 1), t) for i, t in enumerate(words)
-            ),
+            candidates=tuple(p.Candidate(str(i + 1), t) for i, t in enumerate(words)),
             aux="jiang'su'sheng",
         )
         self.client.show(show, self.listener)
@@ -207,14 +244,18 @@ class PanelE2ETests(unittest.TestCase):
 
     def wait_hidden(self, timeout: float = 3.0) -> None:
         self.assertTrue(
-            pump(lambda: not (g := self.geometry()) or not g[4], timeout=timeout), "面板未隐藏"
+            pump(lambda: not (g := self.geometry()) or not g[4], timeout=timeout),
+            "面板未隐藏",
         )
 
-    def assertInside(self, g: tuple[int, int, int, int], area: tuple[int, int, int, int]) -> None:
+    def assertInside(
+        self, g: tuple[int, int, int, int], area: tuple[int, int, int, int]
+    ) -> None:
         x, y, w, h = g
         ax, ay, aw, ah = area
         self.assertTrue(
-            ax <= x and ay <= y and x + w <= ax + aw and y + h <= ay + ah, f"{g} 越出 {area}"
+            ax <= x and ay <= y and x + w <= ax + aw and y + h <= ay + ah,
+            f"{g} 越出 {area}",
         )
 
     # ── placement ────────────────────────────────────────────────────────
@@ -268,7 +309,9 @@ class PanelE2ETests(unittest.TestCase):
 
     def _grab(self, box: tuple[int, int, int, int]) -> bytes:
         x, y, w, h = box
-        return ImageGrab.grab(bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]).tobytes()
+        return ImageGrab.grab(
+            bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]
+        ).tobytes()
 
     @unittest.skipUnless(ImageGrab, "需要 Pillow 截屏")
     def test_width_holds_while_typing_and_tightens_on_pause(self) -> None:
@@ -278,7 +321,9 @@ class PanelE2ETests(unittest.TestCase):
         before = self._grab(g1)
         self.show_at(100, 200, new_cycle=False, words=("绛",))
         self.assertTrue(pump(lambda: self._grab(g1) != before), "第二帧未绘制")
-        self.assertEqual(self.wait_visible(), g1, "打字中候选变少：面板先不变窄、不挪位")
+        self.assertEqual(
+            self.wait_visible(), g1, "打字中候选变少：面板先不变窄、不挪位"
+        )
         self.wait_visible(lambda g: g[2] < g1[2])
         # 收窄历时 150 ms；不要把第一帧的中间宽度误当成终点。
         pump(lambda: False, timeout=0.25)
@@ -308,7 +353,9 @@ class PanelE2ETests(unittest.TestCase):
     def test_monitor_unplug_moves_panel_to_nearest(self) -> None:
         self.show_at(2500, 500)
         self.assertInside(self.wait_visible(), DP)
-        self.addCleanup(_x, "xrandr", "--setmonitor", "DP-1", "1366/361x768/203+1920+232", "none")
+        self.addCleanup(
+            _x, "xrandr", "--setmonitor", "DP-1", "1366/361x768/203+1920+232", "none"
+        )
         _x("xrandr", "--delmonitor", "DP-1")
         g = self.wait_visible(lambda g: g[0] + g[2] <= HDMI[2])
         self.assertInside(g, HDMI)
@@ -317,7 +364,16 @@ class PanelE2ETests(unittest.TestCase):
         self.show_at(100, 200)
         _, _, w1, h1 = self.wait_visible()
         self.addCleanup(_x, "xprop", "-root", "-remove", "RESOURCE_MANAGER")
-        _x("xprop", "-root", "-f", "RESOURCE_MANAGER", "8s", "-set", "RESOURCE_MANAGER", "Xft.dpi:\t192\n")
+        _x(
+            "xprop",
+            "-root",
+            "-f",
+            "RESOURCE_MANAGER",
+            "8s",
+            "-set",
+            "RESOURCE_MANAGER",
+            "Xft.dpi:\t192\n",
+        )
         _, y, w2, h2 = self.wait_visible(lambda g: g[2] > w1 * 1.5)
         self.assertLessEqual(abs(w2 - 2 * w1), 4, f"{w1}x{h1} → {w2}x{h2}")
         self.assertLessEqual(abs(h2 - 2 * h1), 4)
@@ -341,7 +397,9 @@ class PanelE2ETests(unittest.TestCase):
     def test_highlight_slides_and_settles_on_new_candidate(self) -> None:
         def pill_left(box: tuple[int, int, int, int]) -> int | None:
             x, y, w, h = box
-            img = ImageGrab.grab(bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"])
+            img = ImageGrab.grab(
+                bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]
+            )
             best = None
             for row in range(int(h * 0.2), int(h * 0.55)):
                 for col in range(w):
@@ -357,9 +415,17 @@ class PanelE2ETests(unittest.TestCase):
         self.assertIsNotNone(start, "选中块不可见")
         self.show_at(100, 200, new_cycle=False, highlight=2)
         settled: list[int | None] = []
+
+        def _settled() -> bool:
+            settled.append(pill_left(box))
+            return (
+                len(settled) > 2
+                and settled[-1] == settled[-2]
+                and settled[-1] not in (None, start)
+            )
+
         self.assertTrue(
-            pump(lambda: (settled.append(pill_left(box)) or True) and len(settled) > 2
-                 and settled[-1] == settled[-2] and settled[-1] not in (None, start)),
+            pump(_settled),
             f"选中块没有停在新候选上：{settled}",
         )
         self.assertEqual(self.wait_visible(), box, "动效不改变窗口几何")
@@ -368,7 +434,9 @@ class PanelE2ETests(unittest.TestCase):
     def test_hover_marks_target_without_selecting(self) -> None:
         def grab(box: tuple[int, int, int, int]) -> bytes:
             x, y, w, h = box
-            return ImageGrab.grab(bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]).tobytes()
+            return ImageGrab.grab(
+                bbox=(x, y, x + w, y + h), xdisplay=os.environ["DISPLAY"]
+            ).tobytes()
 
         _x("xdotool", "mousemove", "5", "5")
         self.show_at(100, 200)
@@ -397,7 +465,12 @@ class PanelE2ETests(unittest.TestCase):
         assert old_pid is not None
         os.kill(old_pid, signal.SIGKILL)
         self.assertTrue(
-            pump(lambda: self.client._pid not in (None, old_pid) and self.client.surface is not None)
+            pump(
+                lambda: (
+                    self.client._pid not in (None, old_pid)
+                    and self.client.surface is not None
+                )
+            )
         )
         self.assertEqual(self.wait_visible(), before, "重启后以原锚点恢复当前候选")
 
@@ -411,7 +484,9 @@ class PanelE2ETests(unittest.TestCase):
         self.show_at(100, 200)
         self.wait_visible()
         self.client.shutdown()
-        self.assertTrue(pump(lambda: self.client.last_exit_code is not None, timeout=2.0))
+        self.assertTrue(
+            pump(lambda: self.client.last_exit_code is not None, timeout=2.0)
+        )
         self.assertEqual(self.client.last_exit_code, 0)
         self.wait_hidden()
 
