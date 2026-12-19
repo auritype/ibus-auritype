@@ -25,17 +25,34 @@ traces-to:
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential debhelper dpkg-dev pkg-config \
+sudo apt install -y build-essential debhelper dpkg-dev pkg-config curl \
   libcairo2-dev libpango1.0-dev libglib2.0-dev libfontconfig1-dev \
-  python3 python3-gi python3-gi-cairo gir1.2-ibus-1.0 python3-pytest
+  fonts-noto-cjk \
+  python3 python3-gi python3-gi-cairo python3-venv \
+  gir1.2-ibus-1.0 gir1.2-gtk-4.0 gir1.2-adw-1 python3-pytest
 ```
+
+`make test` 还会加载 `libauri.so`（不需要 libauri 源码树）。单仓开发时安装与 `packaging/upstream-pins.env` 钉扎版本一致的 `libauri1`：
+
+```bash
+# shellcheck source=packaging/upstream-pins.env
+. packaging/upstream-pins.env
+curl -fsSL -o /tmp/libauri1.deb \
+  "https://github.com/auritype/libauri/releases/download/${LIBAURI_TAG}/libauri1_${LIBAURI_DEB_VERSION}_$(dpkg --print-architecture).deb"
+sudo apt install -y /tmp/libauri1.deb
+```
+
+并排检出时，先在同级 `libauri` 执行 `make build`，桥接测试会找到 `../libauri/target/release/libauri.so`。也可以设置 `AURI_CABI_LIB` 指向某个 `libauri.so`。
 
 ### 编译期系统依赖（Fedora / RHEL 系）
 
 ```bash
 sudo dnf install gcc pkgconf-pkgconfig cairo-devel pango-devel glib2-devel \
-  fontconfig-devel python3 python3-gobject ibus-devel python3-pytest
+  fontconfig-devel google-noto-sans-cjk-fonts gtk4 libadwaita \
+  python3 python3-gobject ibus-devel python3-pytest curl
 ```
+
+RPM 机器上的 `libauri` 运行库来自对应的 `libauri1` RPM，或同样使用已构建的同级 `../libauri/target/release/libauri.so`。
 
 > 注意：不再需要 `libx11-dev` / `libxcb*-dev` 编译依赖。工具链由仓库根 `rust-toolchain.toml` 钉版（panel MSRV 1.93，rustup 自动安装）；发行版 `rustc >= 1.93` 亦可（此时该文件被忽略）。引擎侧 libauri 的钉版/MSRV 见其仓库根 `rust-toolchain.toml`（1.98）。
 
@@ -64,16 +81,19 @@ AURI_MIRROR=file:///mnt/mirror/auritype make fetch   # 字体 + panel Cargo 依�
 
 完整的多仓并排目录结构、本机首次初始化、单仓快速联调、多仓发版顺序以及外部贡献者按需克隆指南，请直接查阅仓库根目录的 [`CONTRIBUTING.md`](../CONTRIBUTING.md)。
 
-> 只克隆本仓（无同级仓、无系统上游包）时：`make test` 及面板/桥接代码的构建
-> 不依赖 libauri 源码树；但**运行**输入法还需已安装的 `libauri1` +
-> `libauri-common` + `auritype-pinyin-data`（系统包，或按 CONTRIBUTING 从同级仓
-> 构建安装）。`make dev-install` 检测到上游缺失会直接报错并给出下一步命令，
-> 而不是装完后在运行时才失败（纯面板/桥接联调可用 `AURI_ALLOW_MISSING_UPSTREAM=1` 跳过）。
+> 只克隆本仓时：`make test` 不需要 libauri 源码树，但桥接测试要能加载
+> `libauri.so`（安装钉扎的 `libauri1`，或使用同级已构建的 `../libauri`），
+> 面板布局测试需要 Noto Sans CJK，桥接测试需要 GTK 4 的 GI typelib。
+> 缺任何一项时 `make test` 会在开跑前报出要装的包。**运行**输入法还需
+> `libauri-common` 与 `auritype-pinyin-data`。`make dev-install` 检测到上游
+> 缺失会直接报错并给出下一步命令（纯面板/桥接联调可用
+> `AURI_ALLOW_MISSING_UPSTREAM=1` 跳过安装检查）。
 
 快速常用命令：
 
 ```bash
-# 面板 Rust 单元测试 + 桥接 Python 单元测试（零 libauri 源码树依赖）
+# 先拉字体；make test 需要字体、Noto Sans CJK、GTK 4 GI 和可加载的 libauri.so
+make fetch-fonts
 make test
 
 # 只改了 Python（bridge/src/auri）：秒级同步生效
@@ -89,7 +109,7 @@ ibus restart && ibus engine auritype-pinyin
 
 ## 4. Debian / RPM 分包与离线合包
 
-### 分包构建（推荐用于 APT/DNF 源与发行版入库）
+### 分包构建（发行版入库与后续软件源）
 
 ```bash
 # 构建 ibus-auritype（无 GTK4/Adw/X11 硬依赖）与 ibus-auritype-setup
@@ -118,7 +138,7 @@ make verify-debs
 
 > `.deb` 构建在隔离的临时 staging 副本中运行（`scripts/build-debs.sh`），不会在签出目录的 `packaging/debian/` 留下 debhelper/cargo 残留。
 
-> 长期标准分发路径为**签名静态 APT / DNF 仓库**，使用分包可实现 `ibus-auritype` 与 `fcitx5-auritype` 同机并存零冲突。单文件 `auritype_*.deb/.rpm` 定位为公测与离线快捷安装包。
+> 当前公开发布渠道是 GitHub Releases 上的分包与单文件合包。签名 APT / DNF 仓库尚未提供。分包用于和 `fcitx5-auritype` 同机并存；单文件 `auritype_*.deb/.rpm` 用于一次装齐引擎、词库和前端。
 
 ### RPM 构建（Fedora / Rocky / openEuler）
 

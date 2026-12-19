@@ -96,11 +96,13 @@ make -C panel install && ibus restart
 
 ### 4. 多仓发版顺序
 
-正式发版始终按**数据 → 运行时 → 前端**顺序推进：
+正式发版按 **libauri → auritype-data 数据包 → ibus-auritype** 推进。ibus 合包从已发布的 Release 拉上游包，上游没发完不要打 ibus tag。逐步命令见各仓 [`docs/RELEASING.md`](docs/RELEASING.md)。
 
-1. **`auritype/auritype-data`**（仅词库或模型变更时）：更新词库/模型与 `data-manifest.json`，打 Tag（如 `lexicons-vYYYYMMDD` / `model-4m-vX.Y.Z`）发布 Release。
-2. **`auritype/libauri`**：更新 `VERSION` 与 `packaging/debian/changelog`，打 Tag `vX.Y.Z` 触发 Release workflow，产出低 glibc `.deb`/`.rpm`（含 `libauri-dev`）、Android Prefab AAR、iOS XCFramework、Windows MSVC SDK 与离线 vendored 源码包。
-3. **`auritype/ibus-auritype`**：更新 `packaging/upstream-pins.env` 中的上游版本钉扎与本仓 `VERSION`，打 Tag `vX.Y.Z` 产出分包（`ibus-auritype` + `ibus-auritype-setup`）、离线单文件合包（`auritype_*.deb`）与离线 vendored 源码包。
+1. **`auritype/libauri`**：`bash scripts/set-version.sh X.Y.Z-N "说明"`，确认 `main` CI 绿，打 tag `vX.Y.Z-N`（必须与 `VERSION` 完全一致）。Release workflow 产出 deb/rpm、Android AAR、iOS XCFramework、Windows SDK 与 vendored 源码包。
+2. **`auritype/auritype-data`**：词库或模型有变更时，先手工发布 `lexicons-vYYYYMMDD` / `model-4m-vX.Y.Z`（含 `SHA256SUMS` 与 `SHA256SUMS.sig`），并更新 `data-manifest.json`。然后 `bash scripts/set-version.sh YYYY.MM.DD-N "说明"`，打 tag `data-vYYYYMMDD`（日期与 `VERSION` 的日期一致）。只有 `data-v*` 会触发打包 workflow；推 `lexicons-v*` / `model-4m-v*` 不会打 deb/rpm。
+3. **`auritype/ibus-auritype`**：更新 `packaging/upstream-pins.env`，`bash scripts/set-version.sh X.Y.Z-N "说明"`，打 tag `vX.Y.Z-N`。产出分包、离线合包与 vendored 源码包。
+
+已发布的 tag 不要移动。
 
 ---
 
@@ -110,13 +112,13 @@ make -C panel install && ibus restart
 
 ### 1. 只贡献 `ibus-auritype` 前端（IBus 桥接 / Wayland&X11 面板 / GTK4 设置）
 
-先用上一节的 `sudo make install` 装好 `libauri` 与词库（deb / rpm 同一条路径），或从本机软件源安装 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`，然后：
+先按 [`docs/build.md`](docs/build.md) §1 装好编译与测试依赖，并准备可加载的 `libauri.so`（安装钉扎的 `libauri1`，或 `make -C ../libauri build`）。运行输入法还需要词库包。然后：
 
 ```bash
 git clone https://github.com/auritype/ibus-auritype.git
 cd ibus-auritype
 make fetch-fonts    # 下载并校验普惠体字体（支持 AURI_FONT_MIRROR）
-make test           # 运行全部面板与桥接单元测试
+make test           # 面板与桥接单元测试；缺字体、GTK GI 或 libauri.so 时先报错
 make deb            # 构建 ibus-auritype + ibus-auritype-setup 分包
 make verify-debs    # 校验 Wayland/信创/DFSG/零路径冲突门禁
 ```
