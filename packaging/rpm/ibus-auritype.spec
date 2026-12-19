@@ -254,6 +254,9 @@ fi
 %{_datadir}/applications/com.auritype.Setup.desktop
 
 %changelog
+* Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-6
+- Fedora RPMs now published with each release (split + bundle,
+  amd64/fc42); upstream RPM fetch handles the .fc42 dist tag.
 * Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-5
 - Release pipeline: pass --repo to gh release create in publish job
   (no checkout there, so gh could not resolve the repository).

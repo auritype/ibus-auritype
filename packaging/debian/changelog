@@ -1,3 +1,9 @@
+ibus-auritype (2.0.1-6) unstable; urgency=medium
+
+  * Fedora RPMs published with each release: new rpm release job (split + bundle, amd64/fc42 via containerized build-rpms.sh); upstream RPM fetch now handles the .fc42 dist tag in libauri asset names.
+
+ -- AuriType Group <dev@auritype.com>  Sat, 19 Dec 2026 14:26:11 +0800
+
 ibus-auritype (2.0.1-5) unstable; urgency=medium
 
   * Release pipeline publish job passes --repo to gh release create (job has no checkout; gh failed to resolve the repository).

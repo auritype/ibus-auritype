@@ -48,6 +48,26 @@ jobs:
             dist/packages/ibus-auritype-setup_*.deb
             dist/packages/auritype_*.deb
 
+  # Fedora-family RPMs. amd64 only for now: libauri publishes no arm64
+  # RPMs yet, so an arm64 bundle cannot stage libauri1 aarch64.
+  rpm:
+    name: Fedora RPM (amd64, fc42)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch fonts & build split + bundle .rpms
+        run: |
+          bash scripts/fetch-fonts.sh
+          bash scripts/build-rpms.sh --bundle dist
+          bash scripts/verify-rpms.sh dist/rpms
+      - uses: actions/upload-artifact@v6
+        with:
+          name: rpms-amd64
+          path: |
+            dist/rpms/ibus-auritype-[0-9]*.rpm
+            dist/rpms/ibus-auritype-setup-*.rpm
+            dist/rpms/auritype-[0-9]*.rpm
+
   vendored-source:
     name: Offline vendored source tarball
     runs-on: ubuntu-24.04
@@ -65,7 +85,7 @@ jobs:
 
   publish:
     name: Publish GitHub Release
-    needs: [deb, vendored-source]
+    needs: [deb, rpm, vendored-source]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
