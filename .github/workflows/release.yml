@@ -24,7 +24,7 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install build deps & Rust
         run: |
           apt-get update
@@ -40,7 +40,7 @@ jobs:
           bash scripts/fetch-fonts.sh
           bash scripts/build-debs.sh --profile=release --bundle dist
           bash scripts/verify-debs.sh dist/packages
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: debs-${{ matrix.arch }}
           path: |
@@ -52,11 +52,11 @@ jobs:
     name: Offline vendored source tarball
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - name: Build air-gapped vendored source tarball
         run: bash scripts/make-vendored-tarball.sh dist/source
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: vendored-source
           path: dist/source/*
@@ -67,7 +67,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: release-files
           merge-multiple: true
