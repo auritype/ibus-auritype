@@ -54,6 +54,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.93"
       - name: Build air-gapped vendored source tarball
         run: bash scripts/make-vendored-tarball.sh dist/source
       - uses: actions/upload-artifact@v6
