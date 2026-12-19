@@ -247,12 +247,13 @@ stage_remote_rpm() {
   mapfile -t data_lex_bases_arr < <(data_bases "${AURITYPE_DATA_LEXICONS_TAG}")
   mapfile -t data_model_bases_arr < <(data_bases "${AURITYPE_DATA_MODEL_TAG}")
 
+  local rdist="${LIBAURI_RPM_DIST:-}"
   echo "== Fetching libauri ${lv} (${rarch}) =="
-  fetch_one "libauri1-${lv}.${rarch}.rpm" "${lib_bases_arr[@]}"
-  fetch_one "libauri-common-${lv}.noarch.rpm" "${lib_bases_arr[@]}"
-  fetch_one "auritype-personalizationd-${lv}.${rarch}.rpm" "${lib_bases_arr[@]}"
+  fetch_one "libauri1-${lv}${rdist}.${rarch}.rpm" "${lib_bases_arr[@]}"
+  fetch_one "libauri-common-${lv}${rdist}.noarch.rpm" "${lib_bases_arr[@]}"
+  fetch_one "auritype-personalizationd-${lv}${rdist}.${rarch}.rpm" "${lib_bases_arr[@]}"
   if [ "${WITH_CLOUD}" -eq 1 ]; then
-    fetch_one "auritype-cloud-helper-${lv}.${rarch}.rpm" "${lib_bases_arr[@]}"
+    fetch_one "auritype-cloud-helper-${lv}${rdist}.${rarch}.rpm" "${lib_bases_arr[@]}"
   fi
 
   echo "== Fetching auritype-data ${dv} =="
