@@ -58,7 +58,7 @@ jobs:
       - name: Fetch fonts & build split + bundle .rpms
         run: |
           bash scripts/fetch-fonts.sh
-          bash scripts/build-rpms.sh --bundle dist
+          bash scripts/build-rpms.sh --docker --bundle dist
           bash scripts/verify-rpms.sh dist/rpms
       - uses: actions/upload-artifact@v6
         with:
