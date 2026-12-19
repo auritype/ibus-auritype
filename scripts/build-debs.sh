@@ -187,6 +187,13 @@ tar -C "${ROOT}" \
   -cf - . | tar -C "${SRC}" -xf -
 chmod +x "${SRC}/packaging/debian/rules"
 
+# Container CI jobs lose $GITHUB_PATH additions (the env file is not shared
+# with the container), so a rustup-installed cargo may be missing from PATH
+# even though the install step "added" it. Restore it explicitly.
+if ! command -v cargo >/dev/null 2>&1 && [ -x "${HOME}/.cargo/bin/cargo" ]; then
+  export PATH="${HOME}/.cargo/bin:${PATH}"
+fi
+
 # Official Debian/sbuild/OBS builders satisfy Build-Depends (including cargo/rustc)
 # via apt and never need -d. On developer/CI hosts using rustup instead of apt's
 # cargo/rustc packages, verify all non-Rust Build-Depends are present before
