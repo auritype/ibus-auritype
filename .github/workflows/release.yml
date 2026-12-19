@@ -45,7 +45,7 @@ jobs:
           bash scripts/fetch-fonts.sh
           bash scripts/build-debs.sh --profile=release --bundle dist
           bash scripts/verify-debs.sh dist/packages
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: debs-${{ matrix.arch }}
           path: |
@@ -66,7 +66,7 @@ jobs:
           bash scripts/fetch-fonts.sh
           bash scripts/build-rpms.sh --docker --bundle dist
           bash scripts/verify-rpms.sh dist/rpms
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: rpms-amd64
           path: |
@@ -85,7 +85,7 @@ jobs:
           toolchain: "1.93"
       - name: Build air-gapped vendored source tarball
         run: bash scripts/make-vendored-tarball.sh dist/source
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: vendored-source
           path: dist/source/*
