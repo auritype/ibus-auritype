@@ -1,3 +1,9 @@
+ibus-auritype (2.0.1-5) unstable; urgency=medium
+
+  * Release pipeline publish job passes --repo to gh release create (job has no checkout; gh failed to resolve the repository).
+
+ -- AuriType Group <dev@auritype.com>  Sat, 19 Dec 2026 13:52:23 +0800
+
 ibus-auritype (2.0.1-4) unstable; urgency=medium
 
   * Re-pin libauri 2.1.0-6, which now publishes arm64 .debs (release pipeline arm64 matrix leg; c-abi version-script fix for GNU non-x86 targets).

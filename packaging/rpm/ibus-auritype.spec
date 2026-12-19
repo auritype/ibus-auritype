@@ -254,6 +254,9 @@ fi
 %{_datadir}/applications/com.auritype.Setup.desktop
 
 %changelog
+* Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-5
+- Release pipeline: pass --repo to gh release create in publish job
+  (no checkout there, so gh could not resolve the repository).
 * Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-4
 - Re-pin libauri 2.1.0-6 (now publishes arm64 .debs); bundle staging
   fetches data .deb/.rpm assets published on auritype-data releases.
