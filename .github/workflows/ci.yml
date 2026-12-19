@@ -82,3 +82,15 @@ jobs:
         run: bash scripts/build-debs.sh --profile=dev dist
       - name: Verify Wayland/Xinchuang/DFSG/overlap gates
         run: bash scripts/verify-debs.sh dist/packages
+
+  rpm-smoke:
+    name: RPM smoke build (fc42 container)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch fonts & build split + bundle RPMs
+        run: |
+          bash scripts/fetch-fonts.sh
+          bash scripts/build-rpms.sh --docker --bundle dist
+          bash scripts/verify-rpms.sh dist/rpms
