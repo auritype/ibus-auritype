@@ -254,6 +254,9 @@ fi
 %{_datadir}/applications/com.auritype.Setup.desktop
 
 %changelog
+* Sat Dec 19 2026 Auritype Group <dev@auritype.com> - 2.0.1-3
+- Bridge CI gates restored and green: pinned dev tools, accumulated
+  lint/type fixes, CI installs pinned libauri1 + Gtk4/Adw typelibs.
 * Fri Dec 18 2026 Auritype Group <dev@auritype.com> - 2.0.1-2
 - Lexicon discovery unified with libauri resolver; dev-install fails fast.
 - Documentation completed (Fedora prerequisites); clean/distclean coverage.
