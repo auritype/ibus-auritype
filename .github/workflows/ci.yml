@@ -37,6 +37,18 @@ jobs:
         run: shellcheck -S error scripts/*.sh
       - name: Panel unit tests
         run: cargo test --manifest-path panel/Cargo.toml
+      - name: Install pinned libauri1 (bridge tests load libauri.so)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          . packaging/upstream-pins.env
+          base="${AURI_MIRROR:-https://github.com/auritype}"
+          base="${base%/}"
+          url="${base}/libauri/releases/download/${LIBAURI_TAG}/libauri1_${LIBAURI_DEB_VERSION}_amd64.deb"
+          echo "Fetching ${url}"
+          curl -fsSL --retry 3 -o /tmp/libauri1.deb "${url}"
+          sudo apt-get install -y /tmp/libauri1.deb
       - name: Bridge lint, typecheck & tests (ruff format-check + ruff + mypy + pytest-cov)
         run: make -C bridge ci
 
