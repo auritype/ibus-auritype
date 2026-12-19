@@ -25,18 +25,18 @@ AuriType 采用清晰的多端开源分仓架构（零 Git submodule、零大二
 
 ### 推荐安装方式
 
-- **长期标准路径（多前端并存推荐）**：通过签名 APT / DNF 仓库安装分包（`sudo apt install ibus-auritype` 或 `sudo dnf install ibus-auritype`），自动拉取 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`（并按需推荐安装 `ibus-auritype-setup` 与 `auritype-model-4m`）。
-- **公测 / 离线单文件安装**：从 Releases 下载 1 个文件 `auritype_<version>_<arch>.deb` 或 `.rpm`，执行 `sudo apt install ./auritype_*.deb`（已内置引擎、候选面板、词库、4M 模型与图形设置入口；其中 GTK4 / libadwaita 依赖降级为 `Recommends`，Ubuntu 24.04+ / Debian 13+ / Fedora 41+ 自动获得完整设置界面，Debian 12 / Ubuntu 22.04 / 麒麟 / 统信 / openEuler 等 LTS 与信创系统同样单文件无报错安装）。
+- **单文件安装**：从 [GitHub Releases](https://github.com/auritype/ibus-auritype/releases) 下载 `auritype_<version>_<arch>.deb` 或 `.rpm`，执行 `sudo apt install ./auritype_*.deb`（已内置引擎、候选面板、词库、4M 模型与图形设置入口；其中 GTK4 / libadwaita 依赖降级为 `Recommends`，Ubuntu 24.04+ / Debian 13+ / Fedora 41+ 自动获得完整设置界面，Debian 12 / Ubuntu 22.04 / 麒麟 / 统信 / openEuler 等 LTS 与信创系统同样单文件无报错安装）。
+- **分包安装**：同一 Release 也提供 `ibus-auritype`、`ibus-auritype-setup` 分包，需同时安装对应版本的 `libauri1`、`libauri-common`、`auritype-personalizationd` 与 `auritype-pinyin-data`。签名 APT / DNF 软件源尚未提供，不能直接 `apt install ibus-auritype`。
 
 ### 本地开发、测试与打包
 
-详见 [`docs/build.md`](docs/build.md)（先按其 §1 安装系统编译依赖；`make test` 只做面板/桥接开发、不需要 libauri 源码树，但真机运行输入法仍需已安装的 `libauri1` 与词库包，见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 首次初始化）。
+详见 [`docs/build.md`](docs/build.md)（先按其 §1 安装系统依赖，并准备可加载的 `libauri.so`；`make test` 不需要 libauri 源码树。真机运行输入法还需要词库包，见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 首次初始化）。
 
 ```bash
 # 1. 拉取普惠体字体（支持 AURI_FONT_MIRROR=file:///... 离线镜像）
 make fetch-fonts
 
-# 2. 运行面板 Rust 与桥接 Python 单元测试（不依赖 libauri 源码树）
+# 2. 运行面板 Rust 与桥接 Python 单元测试（不需要 libauri 源码树，但需要可加载的 libauri.so）
 make test
 
 # 3. 打包分包（ibus-auritype + ibus-auritype-setup）并校验门禁

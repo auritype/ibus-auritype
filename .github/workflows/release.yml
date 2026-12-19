@@ -14,9 +14,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-tag:
+    timeout-minutes: 5
+    name: Release tag matches VERSION
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag must match VERSION
+        run: bash scripts/check-release-tag.sh
+
   deb:
     timeout-minutes: 60
     name: Portable .deb (${{ matrix.arch }}, Debian 12 glibc 2.36)
+    needs: verify-tag
     runs-on: ${{ matrix.runner }}
     container:
       image: debian:bookworm
@@ -58,6 +70,7 @@ jobs:
   rpm:
     timeout-minutes: 45
     name: Fedora RPM (amd64, fc42)
+    needs: verify-tag
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +90,7 @@ jobs:
   vendored-source:
     timeout-minutes: 30
     name: Offline vendored source tarball
+    needs: verify-tag
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

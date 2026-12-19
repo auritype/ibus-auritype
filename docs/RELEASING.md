@@ -12,7 +12,8 @@
 2. `bash scripts/set-version.sh X.Y.Z-N "变更说明"`（同步 VERSION、IBus XML、
    debian changelog、rpm %changelog）。
 3. `bash scripts/check-version.sh`，确认 `main` CI 全绿（含 rpm-smoke）。
-4. 推送 tag `vX.Y.Z-N`。Release workflow 构建 amd64/arm64 deb、amd64 fc42 rpm、
+4. 推送 tag `vX.Y.Z-N`。tag 必须与 `VERSION` 完全一致，否则 Release workflow
+   在构建前失败。Release workflow 构建 amd64/arm64 deb、amd64 fc42 rpm、
    vendored tarball，publish job 用 softprops 创建 Release。
 5. 未产生 Release 的失败 tag 可以在修复后移动；已发布的 tag 不要移动。
 
