@@ -217,10 +217,9 @@ rpm_arch() {
 }
 
 stage_remote_deb() {
-  local -a lib_bases_arr data_lex_bases_arr data_model_bases_arr
+  local -a lib_bases_arr data_pkg_bases_arr data_pkg_bases_arr
   mapfile -t lib_bases_arr < <(lib_bases)
-  mapfile -t data_lex_bases_arr < <(data_bases "${AURITYPE_DATA_LEXICONS_TAG}")
-  mapfile -t data_model_bases_arr < <(data_bases "${AURITYPE_DATA_MODEL_TAG}")
+  mapfile -t data_pkg_bases_arr < <(data_bases "${AURITYPE_DATA_PACKAGES_TAG}")
 
   echo "== Fetching libauri ${LIBAURI_DEB_VERSION} (${ARCH}) =="
   fetch_one "libauri1_${LIBAURI_DEB_VERSION}_${ARCH}.deb" "${lib_bases_arr[@]}"
@@ -231,10 +230,10 @@ stage_remote_deb() {
   fi
 
   echo "== Fetching auritype-data ${AURITYPE_DATA_DEB_VERSION} =="
-  fetch_one "auritype-pinyin-data_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_lex_bases_arr[@]}"
-  fetch_one "auritype-wubi-data_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_lex_bases_arr[@]}"
+  fetch_one "auritype-pinyin-data_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_pkg_bases_arr[@]}"
+  fetch_one "auritype-wubi-data_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_pkg_bases_arr[@]}"
   if [ "${WITH_MODEL}" -eq 1 ]; then
-    fetch_one "auritype-model-4m_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_model_bases_arr[@]}"
+    fetch_one "auritype-model-4m_${AURITYPE_DATA_DEB_VERSION}_all.deb" "${data_pkg_bases_arr[@]}"
   fi
 }
 
@@ -242,10 +241,9 @@ stage_remote_rpm() {
   local rarch
   rarch="$(rpm_arch "${ARCH}")"
   local lv="${LIBAURI_DEB_VERSION}" dv="${AURITYPE_DATA_DEB_VERSION}"
-  local -a lib_bases_arr data_lex_bases_arr data_model_bases_arr
+  local -a lib_bases_arr data_pkg_bases_arr data_pkg_bases_arr
   mapfile -t lib_bases_arr < <(lib_bases)
-  mapfile -t data_lex_bases_arr < <(data_bases "${AURITYPE_DATA_LEXICONS_TAG}")
-  mapfile -t data_model_bases_arr < <(data_bases "${AURITYPE_DATA_MODEL_TAG}")
+  mapfile -t data_pkg_bases_arr < <(data_bases "${AURITYPE_DATA_PACKAGES_TAG}")
 
   local rdist="${LIBAURI_RPM_DIST:-}"
   echo "== Fetching libauri ${lv} (${rarch}) =="
@@ -257,10 +255,10 @@ stage_remote_rpm() {
   fi
 
   echo "== Fetching auritype-data ${dv} =="
-  fetch_one "auritype-pinyin-data-${dv}.noarch.rpm" "${data_lex_bases_arr[@]}"
-  fetch_one "auritype-wubi-data-${dv}.noarch.rpm" "${data_lex_bases_arr[@]}"
+  fetch_one "auritype-pinyin-data-${dv}.noarch.rpm" "${data_pkg_bases_arr[@]}"
+  fetch_one "auritype-wubi-data-${dv}.noarch.rpm" "${data_pkg_bases_arr[@]}"
   if [ "${WITH_MODEL}" -eq 1 ]; then
-    fetch_one "auritype-model-4m-${dv}.noarch.rpm" "${data_model_bases_arr[@]}"
+    fetch_one "auritype-model-4m-${dv}.noarch.rpm" "${data_pkg_bases_arr[@]}"
   fi
 }
 
