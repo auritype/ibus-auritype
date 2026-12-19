@@ -9,8 +9,13 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deb:
+    timeout-minutes: 60
     name: Portable .deb (${{ matrix.arch }}, Debian 12 glibc 2.36)
     runs-on: ${{ matrix.runner }}
     container:
@@ -51,6 +56,7 @@ jobs:
   # Fedora-family RPMs. amd64 only for now: libauri publishes no arm64
   # RPMs yet, so an arm64 bundle cannot stage libauri1 aarch64.
   rpm:
+    timeout-minutes: 45
     name: Fedora RPM (amd64, fc42)
     runs-on: ubuntu-24.04
     steps:
@@ -69,11 +75,12 @@ jobs:
             dist/rpms/auritype-[0-9]*.rpm
 
   vendored-source:
+    timeout-minutes: 30
     name: Offline vendored source tarball
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: "1.93"
       - name: Build air-gapped vendored source tarball
@@ -84,6 +91,7 @@ jobs:
           path: dist/source/*
 
   publish:
+    timeout-minutes: 15
     name: Publish GitHub Release
     needs: [deb, rpm, vendored-source]
     if: startsWith(github.ref, 'refs/tags/v')
