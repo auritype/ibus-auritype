@@ -104,7 +104,7 @@ LIBAURI_ROOT_PIN="${LIBAURI_SRC:-${ROOT}/../libauri}"
 if [ -f "${LIBAURI_ROOT_PIN}/VERSION" ]; then
   lib_ver="$(tr -d '[:space:]' < "${LIBAURI_ROOT_PIN}/VERSION")"
   if [ "$(pin_val LIBAURI_DEB_VERSION)" != "${lib_ver}" ] \
-    || [ "$(pin_val LIBAURI_TAG)" != "v${lib_ver%%-*}" ]; then
+    || [ "$(pin_val LIBAURI_TAG)" != "v${lib_ver}" ]; then
     echo "ERROR: upstream-pins libauri pins (TAG=$(pin_val LIBAURI_TAG) DEB_VERSION=$(pin_val LIBAURI_DEB_VERSION)) ≠ sibling libauri VERSION=${lib_ver}" >&2
     exit 1
   fi
